@@ -109,6 +109,6 @@ export function StudentSkillsPanel({store,user,setStore,notify,onAvatars,leaveGu
      </button>}
    {selectedReferences.length>0&&<><h3>技能商品引用</h3><p className="muted">共 {selectedReferences.length} 个，商品配置在运营实训中管理。</p><div className="skill-reference-list">{selectedReferences.map(p=><div className="course-list-toolbar" key={p.id}><span>{p.name}</span><small>{p.status}</small></div>)}</div></>}
  </>}
- {selected.kind!=='builtin'&&deletionBlock&&<p className="muted">{deletionBlock}</p>}<div className="modal-actions"><button onClick={()=>setDetail('')}>关闭</button>{selected.kind!=='builtin'&&<><button disabled={!!deletionBlock} title={deletionBlock||'删除技能'} onClick={()=>{setDetail('');setRemove(selected.id)}}>删除</button><button className="primary" onClick={()=>edit(selected)}>编辑配置</button></>}</div></section></div>}
+ {selected.kind!=='builtin'&&deletionBlock&&<p className="muted">{deletionBlock}</p>}<div className="modal-actions">{selected.kind!=='builtin'&&<><button disabled={!!deletionBlock} title={deletionBlock||'删除技能'} onClick={()=>{setDetail('');setRemove(selected.id)}}>删除</button><button className="primary" onClick={()=>edit(selected)}>编辑配置</button></>}</div></section></div>}
  </div>
 }
