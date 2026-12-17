@@ -552,6 +552,9 @@ try {
  await page.getByLabel('topic（必填）').fill('微积分');
  await page.getByRole('button',{name:'校验输入',exact:true}).click();
  await visible(page.getByText('输入校验通过',{exact:true}));
+ const advancedInput=page.getByLabel('高级输入（JSON）');await advancedInput.check();const jsonInput=page.getByLabel('测试参数');assert.equal(JSON.parse(await jsonInput.inputValue()).topic,'微积分');
+ await jsonInput.fill('{bad');await advancedInput.uncheck();assert.equal(await advancedInput.isChecked(),true);await visible(page.getByText(/JSON 中含有无效或未定义参数/));
+ await jsonInput.fill('{"topic":"机器学习"}');await advancedInput.uncheck();assert.equal(await page.getByLabel('topic（必填）').inputValue(),'机器学习');await page.getByRole('button',{name:'校验输入',exact:true}).click();await visible(page.getByText('输入校验通过',{exact:true}));
  await visible(page.getByText(/不运行技能、不扣积分、不生成产物/));
  await page.getByRole('button',{name:'关闭技能详情',exact:true}).click();
 
@@ -570,6 +573,9 @@ try {
  await visible(scratchSkillRow);assert.equal(await skillLibrary.getByRole('button',{name:'我创建的',exact:true}).getAttribute('aria-pressed'),'true');
  await scratchSkillRow.getByRole('button', {name:'查看', exact:true}).click();
  const skillDetail=page.getByRole('dialog',{name:'技能详情'});
+ await skillDetail.getByRole('button',{name:'编辑配置',exact:true}).click();
+ assert.equal(await skillEditor.getByRole('button',{name:'保存配置',exact:true}).isEnabled(),false);
+ await skillEditor.getByLabel('技能用途').fill('浏览器验收修改');await skillEditor.getByRole('button',{name:'保存配置',exact:true}).click();await visible(skillDetail);await visible(skillDetail.getByText('浏览器验收修改',{exact:true}));
  await skillDetail.getByRole('button',{name:'编辑配置',exact:true}).click();
  await skillEditor.getByLabel('技能名称').fill('取消编辑后保留原名称');
  await skillEditor.getByRole('button',{name:'取消',exact:true}).click();
