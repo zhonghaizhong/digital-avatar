@@ -553,7 +553,7 @@ try {
  await page.getByRole('button',{name:'校验输入',exact:true}).click();
  await visible(page.getByText('输入校验通过',{exact:true}));
  const advancedInput=page.getByLabel('高级输入（JSON）');await advancedInput.check();const jsonInput=page.getByLabel('测试参数');assert.equal(JSON.parse(await jsonInput.inputValue()).topic,'微积分');
- await jsonInput.fill('{bad');await advancedInput.uncheck();assert.equal(await advancedInput.isChecked(),true);await visible(page.getByText(/JSON 中含有无效或未定义参数/));
+ await jsonInput.fill('{bad');await advancedInput.click();assert.equal(await advancedInput.isChecked(),true);await visible(page.getByText(/JSON 中含有无效或未定义参数/));
  await jsonInput.fill('{"topic":"机器学习"}');await advancedInput.uncheck();assert.equal(await page.getByLabel('topic（必填）').inputValue(),'机器学习');await page.getByRole('button',{name:'校验输入',exact:true}).click();await visible(page.getByText('输入校验通过',{exact:true}));
  await visible(page.getByText(/不运行技能、不扣积分、不生成产物/));
  await page.getByRole('button',{name:'关闭技能详情',exact:true}).click();
