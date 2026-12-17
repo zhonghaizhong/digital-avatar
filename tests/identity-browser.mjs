@@ -546,7 +546,15 @@ try {
  await skillLibrary.getByLabel('搜索技能').fill('');
  await skillLibrary.getByRole('button',{name:'全部',exact:true}).click();
 
- await page.getByRole('row').filter({hasText:'学习提纲整理'}).getByRole('button',{name:'查看',exact:true}).click();
+ const outlineView=page.getByRole('row').filter({hasText:'学习提纲整理'}).getByRole('button',{name:'查看',exact:true});
+ await outlineView.click();
+ const keyboardDetail=page.getByRole('dialog',{name:'技能详情'});
+ await visible(keyboardDetail);
+ await page.keyboard.press('Shift+Tab');
+ assert.equal(await keyboardDetail.evaluate(el=>el.contains(document.activeElement)),true);
+ await page.keyboard.press('Escape');assert.equal(await keyboardDetail.count(),0);
+ assert.equal(await outlineView.evaluate(el=>document.activeElement===el),true);
+ await outlineView.click();
  assert.equal(await page.getByLabel('甲的学习伙伴',{exact:true}).count(),0);
  await page.getByRole('button',{name:'运行测试',exact:true}).click();
  await page.getByLabel('topic（必填）').fill('微积分');
@@ -578,13 +586,15 @@ try {
  await skillEditor.getByLabel('技能用途').fill('浏览器验收修改');await skillEditor.getByRole('button',{name:'保存配置',exact:true}).click();await visible(skillDetail);await visible(skillDetail.getByText('浏览器验收修改',{exact:true}));
  await skillDetail.getByRole('button',{name:'编辑配置',exact:true}).click();
  await skillEditor.getByLabel('技能名称').fill('取消编辑后保留原名称');
- await skillEditor.getByRole('button',{name:'取消',exact:true}).click();
+ acceptDialog=false;await page.keyboard.press('Escape');assert.equal(await skillEditor.getByLabel('技能名称').inputValue(),'取消编辑后保留原名称');
+ acceptDialog=true;await page.keyboard.press('Escape');
  await visible(skillDetail);
  await skillDetail.getByRole('button',{name:'删除',exact:true}).click();
  const skillDeleteConfirm = page.getByRole('dialog', {name:'删除技能确认'});
  await visible(skillDeleteConfirm);
  assert.equal(await page.getByRole('dialog').count(),1);
- await skillDeleteConfirm.getByRole('button',{name:'取消',exact:true}).click();
+ assert.equal(await skillDeleteConfirm.getByRole('button',{name:'取消',exact:true}).evaluate(el=>document.activeElement===el),true);
+ await page.keyboard.press('Escape');
  await visible(skillDetail);
  await skillDetail.getByRole('button',{name:'删除',exact:true}).click();
  await skillDeleteConfirm.getByRole('button',{name:'确认删除',exact:true}).click();
