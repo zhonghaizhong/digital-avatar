@@ -537,6 +537,7 @@ try {
    await responsiveEditor.getByRole('button',{name:'取消',exact:true}).click();
  }
  await page.setViewportSize({width:1440,height:900});
+ await skillLibrary.getByRole('button',{name:'内置技能',exact:true}).click();assert.equal(await skillLibrary.getByLabel('技能类型筛选').count(),0);
  await skillLibrary.getByRole('button',{name:'我创建的',exact:true}).click();
  await skillLibrary.getByLabel('技能类型筛选').selectOption('script');
  assert.equal(await skillLibrary.locator('tbody tr').count(),2);
@@ -554,6 +555,7 @@ try {
  await visible(page.getByText(/不运行技能、不扣积分、不生成产物/));
  await page.getByRole('button',{name:'关闭技能详情',exact:true}).click();
 
+ await skillLibrary.getByRole('button',{name:'内置技能',exact:true}).click();
  await page.getByRole('button', {name:'＋ 新建技能', exact:true}).click();
  const skillEditor = page.getByRole('dialog', {name:'技能配置'});
  const scratchSkillName = '浏览器验收用接口技能';
@@ -565,12 +567,13 @@ try {
  await skillEditor.getByLabel('实验接口路径').fill('/outline');
  await skillEditor.getByRole('button', {name:'保存配置'}).click();
  const scratchSkillRow = page.getByRole('row').filter({hasText:scratchSkillName});
+ await visible(scratchSkillRow);assert.equal(await skillLibrary.getByRole('button',{name:'我创建的',exact:true}).getAttribute('aria-pressed'),'true');
  await scratchSkillRow.getByRole('button', {name:'查看', exact:true}).click();
  const skillDetail=page.getByRole('dialog',{name:'技能详情'});
  await skillDetail.getByRole('button',{name:'编辑配置',exact:true}).click();
  await skillEditor.getByLabel('技能名称').fill('取消编辑后保留原名称');
  await skillEditor.getByRole('button',{name:'取消',exact:true}).click();
- await scratchSkillRow.getByRole('button',{name:'查看',exact:true}).click();
+ await visible(skillDetail);
  await skillDetail.getByRole('button',{name:'删除',exact:true}).click();
  const skillDeleteConfirm = page.getByRole('dialog', {name:'删除技能确认'});
  await visible(skillDeleteConfirm);
