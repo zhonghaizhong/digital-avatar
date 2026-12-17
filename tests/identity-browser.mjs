@@ -602,7 +602,7 @@ try {
 
  await at('学生端','我的分身');await page.locator('.personal-avatar-card').filter({hasText:'甲的学习伙伴'}).getByRole('button',{name:'配置',exact:true}).click();
  await page.getByRole('button',{name:'能力配置',exact:true}).click();
- await page.getByRole('button',{name:'选择技能',exact:true}).click();const skillsPicker=page.getByRole('dialog',{name:'选择技能库',exact:true});await skillsPicker.getByLabel(/学习提纲整理/).check();await skillsPicker.getByRole('button',{name:'确认选择',exact:true}).click();await page.getByRole('button',{name:'保存配置',exact:true}).click();
+ await page.getByRole('button',{name:'选择技能',exact:true}).click();const skillsPicker=page.getByRole('dialog',{name:'选择技能库',exact:true});assert.equal(await skillsPicker.getByRole('button',{name:'确认选择',exact:true}).isEnabled(),false);await visible(skillsPicker.getByText(/还需在能力配置页保存/));assert.equal(await skillsPicker.getByLabel(/【演示】实验报告整理/).isEnabled(),false);assert.equal(await skillsPicker.getByLabel(/【演示】学习问题分析/).isEnabled(),false);await skillsPicker.getByLabel('搜索资源').fill('结构化学习主题');await visible(skillsPicker.getByLabel(/学习提纲整理/));await skillsPicker.getByLabel(/学习提纲整理/).check();await skillsPicker.getByLabel('搜索资源').fill('不存在的技能');await visible(skillsPicker.getByRole('button',{name:'移除 学习提纲整理',exact:true}));await skillsPicker.getByRole('button',{name:'确认选择',exact:true}).click();await page.getByRole('button',{name:'保存配置',exact:true}).click();
  await at('学生端', '技能库');
  const outlineSkill = page.getByRole('row').filter({hasText:'学习提纲整理'});
  await outlineSkill.getByRole('button', {name:/个分身/}).click();
