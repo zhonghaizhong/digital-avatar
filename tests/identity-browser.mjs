@@ -522,6 +522,29 @@ try {
  await visible(page.getByRole('row').filter({hasText:'【演示】实验数据统计'}));
  await visible(page.getByRole('row').filter({hasText:'【演示】学习问题分析'}));
  await visible(page.getByRole('row').filter({hasText:'【演示】实验报告整理'}));
+ const skillLibrary=page.locator('.skill-library');
+ for(const [width,height] of [[2560,1440],[390,844]]){
+   await page.setViewportSize({width,height});
+   const bounds=await skillLibrary.evaluate(el=>({outer:el.getBoundingClientRect().width,inner:el.querySelector('.knowledge-table-scroll').getBoundingClientRect().width,scroll:el.scrollWidth,client:el.clientWidth}));
+   assert.ok(bounds.inner<=bounds.outer+1,'skill table scroller must stay inside panel');
+   assert.ok(bounds.scroll<=bounds.client+1,'skill panel must not be expanded by table');
+   await skillLibrary.getByRole('button',{name:'＋ 新建技能',exact:true}).click();
+   const responsiveEditor=page.getByRole('dialog',{name:'技能配置'});await visible(responsiveEditor);
+   await responsiveEditor.getByRole('button',{name:'＋ 参数',exact:true}).click();
+   const dialogBounds=await responsiveEditor.evaluate(el=>({width:el.getBoundingClientRect().width,viewport:innerWidth,scroll:el.scrollWidth,client:el.clientWidth}));
+   assert.ok(dialogBounds.width<=dialogBounds.viewport,'skill dialog must fit viewport');
+   assert.ok(dialogBounds.scroll<=dialogBounds.client+1,'skill parameter fields must not overflow dialog');
+   await responsiveEditor.getByRole('button',{name:'取消',exact:true}).click();
+ }
+ await page.setViewportSize({width:1440,height:900});
+ await skillLibrary.getByRole('button',{name:'我创建的',exact:true}).click();
+ await skillLibrary.getByLabel('技能类型筛选').selectOption('script');
+ assert.equal(await skillLibrary.locator('tbody tr').count(),2);
+ await skillLibrary.getByLabel('搜索技能').fill('不存在的技能名称');
+ await visible(skillLibrary.getByText('未找到匹配技能，请调整筛选条件。'));
+ await skillLibrary.getByLabel('搜索技能').fill('');
+ await skillLibrary.getByRole('button',{name:'全部',exact:true}).click();
+
  await page.getByRole('row').filter({hasText:'学习提纲整理'}).getByRole('button',{name:'查看',exact:true}).click();
  assert.equal(await page.getByLabel('甲的学习伙伴',{exact:true}).count(),0);
  await page.getByRole('button',{name:'运行测试',exact:true}).click();
