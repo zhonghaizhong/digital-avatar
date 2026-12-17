@@ -436,6 +436,10 @@ try {
 
  await at('学生端','我的分身');await visible(page.getByText('甲的学习伙伴',{exact:false}).first());assert.equal(await page.getByText('乙的实训伙伴',{exact:false}).count(),0);await page.reload();await visible(page.getByRole('heading',{name:'我的分身',exact:true}));
  await at('学生端','技能库');
+ await visible(page.getByRole('row').filter({hasText:'【演示】课程资料查询'}));
+ await visible(page.getByRole('row').filter({hasText:'【演示】实验数据统计'}));
+ await visible(page.getByRole('row').filter({hasText:'【演示】学习问题分析'}));
+ await visible(page.getByRole('row').filter({hasText:'【演示】实验报告整理'}));
  await page.getByRole('row').filter({hasText:'学习提纲整理'}).getByRole('button',{name:'查看',exact:true}).click();
  assert.equal(await page.getByLabel('甲的学习伙伴',{exact:true}).count(),0);
  await page.getByRole('button',{name:'运行测试',exact:true}).click();
@@ -449,7 +453,8 @@ try {
  const skillEditor = page.getByRole('dialog', {name:'技能配置'});
  const scratchSkillName = '浏览器验收用接口技能';
  await skillEditor.getByLabel('技能名称').fill(scratchSkillName);
- await skillEditor.getByLabel(/^实验接口/).fill('GET /outline');
+ await skillEditor.getByLabel('请求方法').selectOption('GET');
+ await skillEditor.getByLabel('实验接口路径').fill('/outline');
  await skillEditor.getByRole('button', {name:'保存配置'}).click();
  const scratchSkillRow = page.getByRole('row').filter({hasText:scratchSkillName});
  await scratchSkillRow.getByRole('button', {name:'查看', exact:true}).click();
