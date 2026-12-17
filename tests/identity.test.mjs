@@ -875,3 +875,16 @@ test('S-26 demo skill fixtures are isolated, one-time, and removable after expli
  const disabled=rows.find(x=>x.id==='demo-skill-disabled-v1');assert.ok(disabled);assert.equal(testSkillInput(s,a,disabled.id,'{"topic":"test"}').ok,false);assert.equal(removeSkill(s,a,disabled.id),s);
  s=bindSkill(s,a,disabled.id,101,false);s=removeSkill(s,a,disabled.id);assert.equal(migrateDemoSkills(s),s);assert.ok(!skillsFor(s,a).some(x=>x.id===disabled.id));
 });
+
+test('S-26/S-31 skill product references survive disable, restore and require removal before skill deletion',()=>{
+ let {s,a,b}=setup();const avatar=s.personal[a.id].avatars[0].id;
+ const config={name:'商品关联专项',description:'仅用于验收',kind:'HTTPAPI',config:'GET /demo',fields:[],outputSchema:'{"type":"object"}',avatarIds:[],enabled:true};
+ s=saveSkill(s,a,config);const k=skillsFor(s,a).find(x=>x.name===config.name);assert.ok(k);
+ s=bindSkill(s,a,k.id,avatar,true);
+ s=saveTrainingProduct(s,a,{name:'关联测试商品',description:'验收用',avatarId:avatar,skillId:k.id,price:'1'});
+ const p=productsFor(s,a).find(x=>x.skillId===k.id);assert.ok(p);
+ s=saveSkill(s,a,{...config,id:k.id,enabled:false});assert.equal(validCapability(s,a,p),false);assert.equal(changeTrainingProduct(s,a,p.id,'submit'),s);assert.equal(productsFor(s,b).length,0);
+ s=saveSkill(s,a,{...config,id:k.id,enabled:true});assert.equal(validCapability(s,a,p),true);
+ s=bindSkill(s,a,k.id,avatar,false);assert.equal(removeSkill(s,a,k.id),s);
+ s=changeTrainingProduct(s,a,p.id,'remove');s=removeSkill(s,a,k.id);assert.ok(!skillsFor(s,a).some(x=>x.id===k.id));
+});
