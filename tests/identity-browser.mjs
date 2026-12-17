@@ -556,6 +556,7 @@ try {
  assert.equal(await outlineView.evaluate(el=>document.activeElement===el),true);
  await outlineView.click();
  assert.equal(await page.getByLabel('甲的学习伙伴',{exact:true}).count(),0);
+ assert.equal(await keyboardDetail.getByRole('button',{name:'关闭',exact:true}).count(),0);
  await page.getByRole('button',{name:'运行测试',exact:true}).click();
  await page.getByLabel('topic（必填）').fill('微积分');
  await page.getByRole('button',{name:'校验输入',exact:true}).click();
@@ -566,6 +567,13 @@ try {
  await visible(page.getByText(/不运行技能、不扣积分、不生成产物/));
  await page.getByRole('button',{name:'关闭技能详情',exact:true}).click();
 
+ await skillLibrary.getByRole('row').filter({hasText:'【演示】课程资料查询'}).getByRole('button',{name:'查看',exact:true}).click();
+ const boundSkillDetail=page.getByRole('dialog',{name:'技能详情'});await boundSkillDetail.getByRole('button',{name:'编辑配置',exact:true}).click();
+ const boundSkillEditor=page.getByRole('dialog',{name:'技能配置'});
+ assert.equal(await boundSkillEditor.getByLabel('技能类型').isEnabled(),false);
+ await visible(boundSkillEditor.getByText(/如需更换技能类型，请先解除关联/));
+ await boundSkillEditor.getByRole('button',{name:'取消',exact:true}).click();
+ await boundSkillDetail.getByRole('button',{name:'关闭技能详情',exact:true}).click();
  await skillLibrary.getByRole('button',{name:'内置技能',exact:true}).click();
  await page.getByRole('button', {name:'＋ 新建技能', exact:true}).click();
  const skillEditor = page.getByRole('dialog', {name:'技能配置'});
