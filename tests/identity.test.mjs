@@ -96,12 +96,12 @@ test('S-26 student skill configuration is owner scoped, builtins read only, inpu
  assert.ok(k);assert.equal(skillsFor(s,b).some(x=>x.id===k.id),false);
  assert.equal(bindSkill(s,a,k.id,other,true),s);assert.equal(bindSkill(s,b,k.id,other,true),s);
  s=bindSkill(s,a,k.id,avatar,true);assert.deepEqual(skillsFor(s,a).find(x=>x.id===k.id).avatarIds,[avatar]);
- assert.equal(testSkillInput(s,a,k.id,'{}').ok,false);assert.equal(testSkillInput(s,a,k.id,'{"count":"3"}').ok,false);
+ assert.equal(testSkillInput(s,a,k.id,'{}').ok,false);assert.equal(testSkillInput(s,a,k.id,'{"count":1e999}').ok,false);assert.equal(testSkillInput(s,a,k.id,'{"count":"3"}').ok,false);
  const receipt=testSkillInput(s,a,k.id,'{"count":3}');assert.equal(receipt.ok,true);assert.equal(receipt.result.executed,false);
  assert.equal(testSkillInput(s,b,k.id,'{"count":3}').ok,false);
  s=saveSkill(s,a,{...input,id:k.id,enabled:false});assert.equal(testSkillInput(s,a,k.id,'{"count":3}').ok,false);
  assert.equal(removeSkill(s,b,k.id),s);assert.equal(removeSkill(s,a,'builtin-outline'),s);
- s=removeSkill(s,a,k.id);assert.equal(skillsFor(s,a).some(x=>x.id===k.id),false);
+ assert.equal(removeSkill(s,a,k.id),s);s=bindSkill(s,a,k.id,avatar,false);s=removeSkill(s,a,k.id);assert.equal(skillsFor(s,a).some(x=>x.id===k.id),false);
 });
 
 import {productsFor,ordersFor,saveTrainingProduct,changeTrainingProduct,validCapability} from '../src/training-commerce.ts';
