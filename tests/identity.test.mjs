@@ -84,7 +84,7 @@ test('S-25 memory scope, settings, edit/delete and ownership isolation',()=>{
  assert.equal(memoriesFor(s,a).length,2);
 });
 
-import {skillsFor,saveSkill,bindSkill,removeSkill,testSkillInput} from '../src/student-skills.ts';
+import {skillsFor,saveSkill,bindSkill,removeSkill,testSkillInput,migrateDemoSkills} from '../src/student-skills.ts';
 test('S-26 student skill configuration is owner scoped, builtins read only, input validation never executes',()=>{
  let {s,a,b,t1,admin}=setup();const avatar=s.personal[a.id].avatars[0].id,other=s.personal[b.id].avatars[0].id;
  const input={name:'接口结构实验',description:'样例',kind:'HTTPAPI',fields:[{name:'count',type:'number',required:true}],outputSchema:'{"type":"object"}',config:'POST /demo',avatarIds:[],enabled:true};
@@ -797,4 +797,11 @@ test('memory demonstration migration generates sourced records once without chan
  assert.equal(migrateDemoMemories(migrated),migrated);
  const removed=removeMemory(migrated,a,ma.find(m=>m.title==='【演示】学习方式偏好').id);assert.equal(migrateDemoMemories(removed),removed);
  const fresh=migrateDemoMemories(migrateDemoAssignments(s));assert.equal(avatarMemoryEnabled(fresh,a,101),true);assert.equal(avatarMemoryEnabled(fresh,b,201),false);assert.ok(recallMemory(fresh,a,101,'实际案例').some(m=>m.scope==='用户级'));assert.equal(recallMemory(fresh,b,201,'任务流程').length,0);
+});
+
+test('S-26 demo skill fixtures are isolated, one-time, and removable after explicit detach',()=>{
+ let {s,a,b}=setup();const before=s.personal[b.id];s=migrateDemoSkills(s);assert.equal(s.personal[b.id],before);assert.equal(migrateDemoSkills(s),s);
+ const rows=skillsFor(s,a);assert.deepEqual(new Set(rows.map(x=>x.kind)),new Set(['builtin','HTTPAPI','script','agent']));
+ const disabled=rows.find(x=>x.id==='demo-skill-disabled-v1');assert.ok(disabled);assert.equal(testSkillInput(s,a,disabled.id,'{"topic":"test"}').ok,false);assert.equal(removeSkill(s,a,disabled.id),s);
+ s=bindSkill(s,a,disabled.id,101,false);s=removeSkill(s,a,disabled.id);assert.equal(migrateDemoSkills(s),s);assert.ok(!skillsFor(s,a).some(x=>x.id===disabled.id));
 });
