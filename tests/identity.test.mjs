@@ -881,11 +881,14 @@ test('S-26/S-31 skill product references survive disable, restore and require re
  const config={name:'商品关联专项',description:'仅用于验收',kind:'HTTPAPI',config:'GET /demo',fields:[],outputSchema:'{"type":"object"}',avatarIds:[],enabled:true};
  s=saveSkill(s,a,config);const k=skillsFor(s,a).find(x=>x.name===config.name);assert.ok(k);
  s=bindSkill(s,a,k.id,avatar,true);
+ assert.match(skillConfigError(s,a,{...config,id:k.id,kind:'script',config:'print(1)',backend:'Python'}),/请先解除关联/);
  s=saveTrainingProduct(s,a,{name:'关联测试商品',description:'验收用',avatarId:avatar,skillId:k.id,price:'1'});
  const p=productsFor(s,a).find(x=>x.skillId===k.id);assert.ok(p);
+ assert.match(skillConfigError(s,a,{...config,id:k.id,kind:'script',config:'print(1)',backend:'Python'}),/请先解除关联/);
  s=saveSkill(s,a,{...config,id:k.id,enabled:false});assert.equal(validCapability(s,a,p),false);assert.equal(changeTrainingProduct(s,a,p.id,'submit'),s);assert.equal(productsFor(s,b).length,0);
  s=saveSkill(s,a,{...config,id:k.id,enabled:true});assert.equal(validCapability(s,a,p),true);
  s=bindSkill(s,a,k.id,avatar,false);assert.equal(removeSkill(s,a,k.id),s);
+ assert.match(skillConfigError(s,a,{...config,id:k.id,kind:'script',config:'print(1)',backend:'Python'}),/请先解除关联/);
  s=changeTrainingProduct(s,a,p.id,'remove');s=removeSkill(s,a,k.id);assert.ok(!skillsFor(s,a).some(x=>x.id===k.id));
 });
 
