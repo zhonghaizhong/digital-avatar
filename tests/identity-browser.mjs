@@ -452,16 +452,20 @@ try {
  await skillEditor.getByLabel(/^实验接口/).fill('GET /outline');
  await skillEditor.getByRole('button', {name:'保存配置'}).click();
  const scratchSkillRow = page.getByRole('row').filter({hasText:scratchSkillName});
- await scratchSkillRow.getByRole('button', {name:'编辑', exact:true}).click();
- await skillEditor.getByLabel('技能名称').fill('取消删除后保留的修改');
- await skillEditor.getByRole('button', {name:'删除', exact:true}).click();
+ await scratchSkillRow.getByRole('button', {name:'查看', exact:true}).click();
+ const skillDetail=page.getByRole('dialog',{name:'技能详情'});
+ await skillDetail.getByRole('button',{name:'编辑配置',exact:true}).click();
+ await skillEditor.getByLabel('技能名称').fill('取消编辑后保留原名称');
+ await skillEditor.getByRole('button',{name:'取消',exact:true}).click();
+ await scratchSkillRow.getByRole('button',{name:'查看',exact:true}).click();
+ await skillDetail.getByRole('button',{name:'删除',exact:true}).click();
  const skillDeleteConfirm = page.getByRole('dialog', {name:'删除技能确认'});
  await visible(skillDeleteConfirm);
- assert.equal(await page.getByRole('dialog').count(), 1);
- await skillDeleteConfirm.getByRole('button', {name:'取消', exact:true}).click();
- assert.equal(await skillEditor.getByLabel('技能名称').inputValue(), '取消删除后保留的修改');
- await skillEditor.getByRole('button', {name:'删除', exact:true}).click();
- await skillDeleteConfirm.getByRole('button', {name:'确认删除', exact:true}).click();
+ assert.equal(await page.getByRole('dialog').count(),1);
+ await skillDeleteConfirm.getByRole('button',{name:'取消',exact:true}).click();
+ await scratchSkillRow.getByRole('button',{name:'查看',exact:true}).click();
+ await skillDetail.getByRole('button',{name:'删除',exact:true}).click();
+ await skillDeleteConfirm.getByRole('button',{name:'确认删除',exact:true}).click();
  assert.equal(await scratchSkillRow.count(), 0);
 
  await at('学生端','我的分身');await page.locator('.personal-avatar-card').filter({hasText:'甲的学习伙伴'}).getByRole('button',{name:'配置',exact:true}).click();
