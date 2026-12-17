@@ -1,8 +1,10 @@
 import type {Store,User,Personal} from './identity.ts';
 import {activeUser} from './identity.ts';
 export type SkillKind='builtin'|'HTTPAPI'|'script'|'agent';
+export const skillBackends=['Python','JavaScript','Node.js','无头浏览器'] as const;
+export type SkillBackend=typeof skillBackends[number];
 export type SkillField={name:string;type:'string'|'number'|'boolean';required:boolean};
-export type StudentSkill={id:string;name:string;description:string;kind:SkillKind;fields:SkillField[];outputSchema:string;config:string;avatarIds:number[];enabled:boolean;updatedAt:string};
+export type StudentSkill={id:string;name:string;description:string;kind:SkillKind;fields:SkillField[];outputSchema:string;config:string;backend?:SkillBackend;avatarIds:number[];enabled:boolean;updatedAt:string};
 export type SkillInput=Omit<StudentSkill,'id'|'updatedAt'>&{id?:string};
 const builtins:StudentSkill[]=[{id:'builtin-outline',name:'学习提纲整理',description:'结构化学习主题（本地样例）',kind:'builtin',fields:[{name:'topic',type:'string',required:true}],outputSchema:'{"type":"object"}',config:'平台内置样例',avatarIds:[],enabled:true,updatedAt:''}];
 function own(s:Store,u:User){const a=activeUser(s,u.id);return a?.role==='学生端'?s.personal[a.id]:undefined}
@@ -18,9 +20,10 @@ export function saveSkill(s:Store,u:User,d:SkillInput):Store{
  const p=own(s,u),all=p?.skills||[],old=all.find(k=>k.id===d.id),name=d.name.trim(),description=d.description.trim(),config=d.config.trim();
  if(!p||d.id&&!old||!['HTTPAPI','script','agent'].includes(d.kind)||!name||name.length>80||description.length>500||!config||config.length>4000||!Array.isArray(d.fields)||d.fields.length>20||d.fields.some(f=>!/^[a-zA-Z_][a-zA-Z0-9_]{0,39}$/.test(f.name)||!['string','number','boolean'].includes(f.type))||new Set(d.fields.map(f=>f.name)).size!==d.fields.length||all.some(k=>k.id!==d.id&&k.name===name))return s;
  try{const schema=JSON.parse(d.outputSchema);if(!schema||typeof schema!=='object'||Array.isArray(schema)||schema.type!=='object')return s}catch{return s}
+ if(d.kind==='script'&&d.backend!==undefined&&!skillBackends.includes(d.backend))return s;
  if(d.kind==='agent'&&!p.avatars.some(a=>String(a.id)===config))return s;
  if(d.kind==='HTTPAPI'&&!/^(GET|POST|PUT|PATCH|DELETE)\s+\/[a-zA-Z0-9/_-]+$/.test(config))return s;
- const k:StudentSkill={id:old?.id||crypto.randomUUID(),name,description,kind:d.kind,fields:d.fields,outputSchema:d.outputSchema,config,avatarIds:(old?.avatarIds||[]).filter(id=>p.avatars.some(a=>a.id===id)),enabled:d.enabled,updatedAt:new Date().toISOString()};
+ const k:StudentSkill={id:old?.id||crypto.randomUUID(),name,description,kind:d.kind,fields:d.fields,outputSchema:d.outputSchema,config,...(d.kind==='script'?{backend:d.backend||old?.backend||'Python'}:{}),avatarIds:(old?.avatarIds||[]).filter(id=>p.avatars.some(a=>a.id===id)),enabled:d.enabled,updatedAt:new Date().toISOString()};
  const next={...p,skills:old?all.map(x=>x.id===k.id?k:x):[k,...all]};if(k.kind==='agent'&&k.enabled&&hasAvatarCallCycle(next))return s;return {...s,personal:{...s.personal,[u.id]:next}};
 }
 export function bindSkill(s:Store,u:User,id:string,avatarId:number,attach:boolean):Store{
@@ -37,4 +40,19 @@ export function testSkillInput(s:Store,u:User,id:string,raw:string):{ok:boolean;
  for(const f of k.fields){if(f.required&&(!Object.hasOwn(data,f.name)||typeof data[f.name]==='string'&&!String(data[f.name]).trim()))return {ok:false,message:'缺少必填参数：'+f.name};if(Object.hasOwn(data,f.name)&&(typeof data[f.name]!==f.type||f.type==='number'&&!Number.isFinite(data[f.name])))return {ok:false,message:'参数类型错误：'+f.name}}
  if(k.kind==='agent'&&!own(s,u)?.avatars.some(a=>String(a.id)===k.config))return {ok:false,message:'目标分身已失效'};
  return {ok:true,message:'输入结构校验通过；未执行真实技能、脚本、网络或MCP调用',result:{mode:'schema-validation-only',skillId:k.id,validatedInput:data,executed:false}};
+}
+
+/** One-time local fixtures for the existing, explicitly identified demo student. Never seed real users. */
+export function migrateDemoSkills(s:Store):Store{
+ const u=activeUser(s,'S001'),p=s.personal.S001;
+ if(!u||u.role!=='学生端'||u.name!=='学生甲'||u.phone!=='19900000001'||u.orgId!=='O01'||!p||p.demoSkillFixturesV1||!p.avatars.some(a=>a.id===101&&a.name==='甲的学习伙伴'))return s;
+ const stamp='2026-12-17T00:00:00.000Z',schema='{"type":"object"}';
+ const samples:StudentSkill[]=[
+ {id:'demo-skill-api-v1',name:'【演示】课程资料查询',description:'校内实验接口配置样例，仅校验参数',kind:'HTTPAPI',config:'GET /demo/course-materials',fields:[{name:'keyword',type:'string',required:true}],outputSchema:schema,avatarIds:[101],enabled:true,updatedAt:stamp},
+ {id:'demo-skill-script-v1',name:'【演示】实验数据统计',description:'Python 脚本配置样例，不执行代码',kind:'script',backend:'Python',config:'def summarize(count):\n    return {"count": count}',fields:[{name:'count',type:'number',required:true}],outputSchema:schema,avatarIds:[],enabled:true,updatedAt:stamp},
+ {id:'demo-skill-agent-v1',name:'【演示】学习问题分析',description:'调用本人学习伙伴的配置样例，尚未挂载',kind:'agent',config:'101',fields:[{name:'question',type:'string',required:true}],outputSchema:schema,avatarIds:[],enabled:true,updatedAt:stamp},
+ {id:'demo-skill-disabled-v1',name:'【演示】实验报告整理',description:'已停用样例，保留分身关联但禁止调用',kind:'script',backend:'JavaScript',config:'return { summary: input.topic };',fields:[{name:'topic',type:'string',required:true}],outputSchema:schema,avatarIds:[101],enabled:false,updatedAt:stamp}
+ ];
+ const existing=p.skills||[];
+ return {...s,personal:{...s.personal,S001:{...p,demoSkillFixturesV1:true,skills:[...existing,...samples.filter(k=>!existing.some(x=>x.id===k.id||x.name===k.name))]}}};
 }
