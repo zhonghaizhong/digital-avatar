@@ -29,11 +29,12 @@ export function bindSkill(s:Store,u:User,id:string,avatarId:number,attach:boolea
  if(k.kind==='builtin')return {...s,personal:{...s.personal,[u.id]:{...p,skillBindings:{...p.skillBindings,[id]:ids}}}};
  const next={...p,skills:(p.skills||[]).map(x=>x.id===id?{...x,avatarIds:ids}:x)};if(attach&&k.kind==='agent'&&hasAvatarCallCycle(next))return s;return {...s,personal:{...s.personal,[u.id]:next}};
 }
-export function removeSkill(s:Store,u:User,id:string):Store{const p=own(s,u);if(!p||!(p.skills||[]).some(x=>x.id===id))return s;return {...s,personal:{...s.personal,[u.id]:{...p,skills:(p.skills||[]).filter(x=>x.id!==id)}}}}
+export function skillDeletionBlock(s:Store,u:User,id:string):string{const p=own(s,u),k=p?.skills?.find(x=>x.id===id);if(!p||!k)return '仅可删除本人创建的技能';if(p.trainingProducts?.some(x=>x.skillId===id))return '技能已被技能商品引用，请先处理商品关联';if(k.avatarIds.some(x=>p.avatars.some(a=>a.id===x)))return '技能仍被分身使用，请先在分身能力配置中解除关联';return ''}
+export function removeSkill(s:Store,u:User,id:string):Store{const p=own(s,u);if(!p||skillDeletionBlock(s,u,id))return s;return {...s,personal:{...s.personal,[u.id]:{...p,skills:(p.skills||[]).filter(x=>x.id!==id)}}}}
 export function testSkillInput(s:Store,u:User,id:string,raw:string):{ok:boolean;message:string;result?:object}{
  const k=skillsFor(s,u).find(x=>x.id===id);if(!k||!k.enabled)return {ok:false,message:'技能不存在、未授权或已停用'};
  let data:Record<string,unknown>;try{data=JSON.parse(raw);if(!data||typeof data!=='object'||Array.isArray(data))throw Error()}catch{return {ok:false,message:'请输入有效的 JSON 对象'}}
- for(const f of k.fields){if(f.required&&!(f.name in data))return {ok:false,message:'缺少必填参数：'+f.name};if(f.name in data&&typeof data[f.name]!==f.type)return {ok:false,message:'参数类型错误：'+f.name}}
+ for(const f of k.fields){if(f.required&&(!Object.hasOwn(data,f.name)||typeof data[f.name]==='string'&&!String(data[f.name]).trim()))return {ok:false,message:'缺少必填参数：'+f.name};if(Object.hasOwn(data,f.name)&&(typeof data[f.name]!==f.type||f.type==='number'&&!Number.isFinite(data[f.name])))return {ok:false,message:'参数类型错误：'+f.name}}
  if(k.kind==='agent'&&!own(s,u)?.avatars.some(a=>String(a.id)===k.config))return {ok:false,message:'目标分身已失效'};
  return {ok:true,message:'输入结构校验通过；未执行真实技能、脚本、网络或MCP调用',result:{mode:'schema-validation-only',skillId:k.id,validatedInput:data,executed:false}};
 }
