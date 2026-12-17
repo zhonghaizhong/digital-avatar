@@ -214,3 +214,18 @@ aside{overflow:hidden;min-height:0}.brand,.nav-label,.side-note{flex-shrink:0}.m
 .points-pagination{display:flex;justify-content:flex-end;align-items:center;gap:10px;margin-top:16px;flex-wrap:wrap}.points-pagination span{margin-right:auto;color:#747e93;font-size:12px}.points-pagination button{font-size:12px;white-space:nowrap}.points-pagination button:disabled{opacity:.45;cursor:not-allowed}
 
 .skill-library th{position:sticky;top:0;background:#f7f7fa}.skill-library td:first-child{min-width:220px}.skill-library td .muted{max-width:440px;overflow-wrap:anywhere}.knowledge-wide-modal pre{white-space:pre-wrap;overflow-wrap:anywhere}.skill-library .knowledge-add-types{margin-bottom:0}.skill-library .knowledge-pagination{padding:16px}
+
+/* Student experiment list: preserve the existing teaching workspace style. */
+.experiment-stats-six{grid-template-columns:repeat(6,minmax(0,1fr))}
+.experiment-student-filters{margin-left:auto;justify-content:flex-end}
+.experiment-workspace .table-wrap table th{position:sticky;top:0;z-index:1;background:#f5f5f8}
+.experiment-workspace .table-wrap td:last-child button{white-space:nowrap}
+.experiment-pagination{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 14px;border-top:1px solid #e5e8f1}
+.experiment-pagination .actions{align-items:center;gap:8px;white-space:nowrap}
+.experiment-overdue{display:block;color:#b45309;font-size:12px;margin-top:4px}
+.experiment-qa{border-top:1px solid #e5e8f1;margin-top:16px;padding-top:4px}
+.experiment-qa-item{border:1px solid #e5e8f1;border-radius:8px;padding:10px;margin-bottom:8px}
+.experiment-qa textarea{width:100%;box-sizing:border-box}
+.experiment-return{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;border:1px solid #e5e8f1;border-radius:8px;margin:12px 0;color:#505b74;background:white}
+@media(max-width:900px){.experiment-stats-six{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:650px){.experiment-stats-six{grid-template-columns:repeat(2,minmax(0,1fr))}.experiment-student-filters{flex-wrap:wrap}.experiment-pagination{flex-wrap:wrap}}
