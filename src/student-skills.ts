@@ -19,6 +19,7 @@ export function hasAvatarCallCycle(p:Personal):boolean{
 export function skillConfigError(s:Store,u:User,d:SkillInput):string{
  const p=own(s,u),all=p?.skills||[],old=all.find(k=>k.id===d.id),name=d.name.trim(),config=d.config.trim();
  if(!p||d.id&&!old||!['HTTPAPI','script','agent'].includes(d.kind))return '无权创建或修改此技能';
+ if(old&&old.kind!==d.kind&&(old.avatarIds.some(id=>p.avatars.some(a=>a.id===id))||p.trainingProducts?.some(x=>x.skillId===old.id)))return '该技能已被分身或技能商品引用，请先解除关联，再修改技能类型';
  if(!name||name.length>80)return '请输入1至80字的技能名称';
  if(d.description.trim().length>500)return '技能用途不能超过500字';
  if(all.some(k=>k.id!==d.id&&k.name===name)||builtins.some(k=>k.name===name))return '技能名称已存在，请更换名称';
