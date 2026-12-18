@@ -518,10 +518,10 @@ try {
 
  await at('学生端','我的分身');await visible(page.getByText('甲的学习伙伴',{exact:false}).first());assert.equal(await page.getByText('乙的实训伙伴',{exact:false}).count(),0);await page.reload();await visible(page.getByRole('heading',{name:'我的分身',exact:true}));
  await at('学生端','技能库');
- await visible(page.getByRole('row').filter({hasText:'【演示】课程资料查询'}));
- await visible(page.getByRole('row').filter({hasText:'【演示】实验数据统计'}));
- await visible(page.getByRole('row').filter({hasText:'【演示】学习问题分析'}));
- await visible(page.getByRole('row').filter({hasText:'【演示】实验报告整理'}));
+ await visible(page.getByRole('listitem').filter({hasText:'【演示】课程资料查询'}));
+ await visible(page.getByRole('listitem').filter({hasText:'【演示】实验数据统计'}));
+ await visible(page.getByRole('listitem').filter({hasText:'【演示】学习问题分析'}));
+ await visible(page.getByRole('listitem').filter({hasText:'【演示】实验报告整理'}));
  const skillLibrary=page.locator('.skill-library');
  for(const [width,height] of [[2560,1440],[390,844]]){
    await page.setViewportSize({width,height});
