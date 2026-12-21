@@ -20,10 +20,12 @@ import {makeVisitorCredential,verifyVisitorCredential} from './visitor-auth';
 import {useState,useEffect,useRef} from 'react';
 import {VisitorLanguageSelect} from './language-switch';
 import {VisitorProfilePanel} from './visitor-profile-panel';
+import {VisitorAccountLedger} from './visitor-account-ledger';
 import {ProfilePhoto} from './profile-photo-field';
 import {VisitorContactChoice} from './visitor-contact-choice';
 import type {VisitorContactKind} from './visitor-contact-choice';
-import {createLead,publicProfile,recordVisit} from './consultation';
+import {createLead,publicProfile} from './consultation';
+import {recordMarketplaceEntry} from './product-attribution';
 import type {ConsultationInput} from './consultation';
 import type {Dispatch,SetStateAction} from 'react';
 import {learningModes} from './identity';
@@ -83,7 +85,6 @@ export function MarketConversation({store,setStore,platform,principal,entryKey,d
  useEffect(()=>{
   if(product&&!entry?.products.some(p=>p.id===product)){setProduct('');setNotice('所选服务已变更或下架，请重新选择。')}
  },[entry,product]);
- const visit=useRef(crypto.randomUUID());
  const logRef=useRef<HTMLDivElement>(null),nearBottom=useRef(true);
  const [showLatest,setShowLatest]=useState(false);
  const trackScroll=()=>{const log=logRef.current;if(!log)return;nearBottom.current=log.scrollHeight-log.scrollTop-log.clientHeight<72;setShowLatest(!nearBottom.current)};
@@ -141,8 +142,7 @@ export function MarketConversation({store,setStore,platform,principal,entryKey,d
  },[retrievalKey]);
  const quote=!mediaIntent&&entry&&(text.trim()||pendingFile)&&retrievalReady&&attachmentReady?serviceTurnEstimate(store,entry,buyerId,text.trim()||'附件：'+pendingFile!.name,documentHit,mode,evidence,realMode?realModel?.id:undefined,conversation?.id,modelPricing):undefined;
  useEffect(()=>{if(nearBottom.current)goLatest()},[conversation?.messages.length]);
- useEffect(()=>{if(route&&(!('userId' in principal)||principal.userId!==route.ownerId))setStore(s=>recordVisit(s,route,visit.current))},[entryKey,setStore]);
- const submitLead=()=>{if(!route)return;const result=createLead(store,route,lead,'对话引导');if(result.error){setNotice(result.error);return}if(result.id){setStore(result.store);setReceipt(result.id);setConsult(false);setNotice('')}};
+ const submitLead=()=>{if(!route)return;const productId=entryKey.startsWith('service:')?entry?.products[0]?.id:undefined;const result=createLead(store,route,lead,'对话引导',productId);if(result.error){setNotice(result.error);return}if(result.id){setStore(result.store);setReceipt(result.id);setConsult(false);setNotice('')}};
  if(!entry||conversation?.archivedAt){
   if(conversation)return <div className="market-chat"><div className="market-chat-head"><h2>历史会话</h2><p>{conversation.archivedAt?'会话已归档，恢复后可继续对话。':'资源已下架或授权已失效，历史记录仅供查看。'}</p></div>
    <div ref={logRef} onScroll={trackScroll} tabIndex={0} className="market-chat-log" role="log" aria-label="历史会话">{conversation.messages.map(m=><div key={m.id} className={'market-message '+(m.role==='用户'?'from-user':'')}><div className="market-bubble">{m.text}{m.attachment&&<AttachmentView attachment={m.attachment} autoPreview={m.role==='分身'} />}</div>
@@ -260,6 +260,7 @@ export function MarketConversation({store,setStore,platform,principal,entryKey,d
 }
 export function VisitorWorkspace({store,setStore,platform}:Shared){
  const [remoteBalance,setRemoteBalance]=useState<number|null>(null);
+ const [balanceError,setBalanceError]=useState(''),[balanceRefresh,setBalanceRefresh]=useState(0);
  const [paymentLedger,setPaymentLedger]=useState<PaymentLedger[]>([]);
  const [loginMethod,setLoginMethod]=useState<'账号密码'|'手机密码'>('账号密码');
  const [challenge,setChallenge]=useState<VerificationChallenge>(),[code,setCode]=useState(''),[sending,setSending]=useState(false),[clock,setClock]=useState(Date.now);
@@ -271,7 +272,7 @@ export function VisitorWorkspace({store,setStore,platform}:Shared){
  const [id,setId]=useState(()=>sessionStorage.getItem('digital-avatar-visitor')), [account,setAccount]=useState('V001'),[password,setPassword]=useState(''),[error,setError]=useState(''),[authMode,setAuthMode]=useState<'browse'|'login'|'register'>(()=>sessionStorage.getItem('visitor-market-return')?'login':'browse'),[name,setName]=useState(''),[email,setEmail]=useState(''),[repeat,setRepeat]=useState(''),[busy,setBusy]=useState(false);
  const [selectedSession,setSelectedSession]=useState(()=>history.state?.visitorView?.sessionId||'');
  const [entryKey,setEntryKey]=useState(()=>sessionStorage.getItem('visitor-market-return')||(sessionStorage.getItem('digital-avatar-visitor')?history.state?.visitorView?.entryKey:'')||''),[page,setPage]=useState(()=>sessionStorage.getItem('visitor-market-return')?'我的会话':sessionStorage.getItem('digital-avatar-visitor')&&['资源广场','公开作品','我的会话','服务记录','我的账户','我的订单'].includes(history.state?.visitorView?.page)?(history.state.visitorView.page==='我的订单'?'服务记录':history.state.visitorView.page):'资源广场'),[kind,setKind]=useState('全部'),[query,setQuery]=useState(''),[sessionQuery,setSessionQuery]=useState('');
- useEffect(()=>{setRemoteBalance(null);setPaymentLedger([])},[id]);
+ useEffect(()=>{setRemoteBalance(null);setPaymentLedger([]);setBalanceError('')},[id]);
  const visitor=store.visitorAccounts?.find(v=>v.id===id&&v.status!=='停用'),principal:MarketPrincipal={visitorId:id||''};
  useEffect(()=>{if(id&&!visitor){sessionStorage.removeItem('digital-avatar-visitor');setId(null);setAuthMode('login');setError('账号已停用或不存在，请联系管理员。')}},[id,visitor]);
  const activeChallenge=challenge?.contact===normalizeContact(email)?challenge:undefined;
@@ -285,7 +286,6 @@ export function VisitorWorkspace({store,setStore,platform}:Shared){
  useEffect(()=>{
   if(!history.state?.visitorView)history.replaceState({...history.state,visitorView:{page,entryKey}},'');
  },[visitor,page,entryKey]);
-
  useEffect(()=>{
   if(!accountMenu)return;
   const close=(e:PointerEvent)=>{if(!accountMenuRef.current?.contains(e.target as Node))setAccountMenu(false)};
@@ -321,7 +321,7 @@ export function VisitorWorkspace({store,setStore,platform}:Shared){
    finishLogin(visitorId);
   }catch(e){setError(e instanceof Error?e.message:'登录失败')}finally{setBusy(false)}
  }
- function finishLogin(visitorId:string){sessionStorage.setItem('digital-avatar-visitor',visitorId);setId(visitorId);sessionStorage.removeItem('visitor-market-return');history.replaceState({...history.state,visitorView:{page,entryKey}},'');setAuthMode('browse');setPassword('');setRepeat('');setError('')}
+ function finishLogin(visitorId:string){const pending=sessionStorage.getItem('visitor-market-return');if(pending){const selected=entries.find(e=>e.key===pending);setStore(s=>recordMarketplaceEntry(s,selected,visitorKey(visitorId)))}sessionStorage.setItem('digital-avatar-visitor',visitorId);setId(visitorId);sessionStorage.removeItem('visitor-market-return');history.replaceState({...history.state,visitorView:{page,entryKey}},'');setAuthMode('browse');setPassword('');setRepeat('');setError('')}
  async function sendCode(){
   if(sending||cooldown)return;
   setError('');
@@ -348,11 +348,11 @@ export function VisitorWorkspace({store,setStore,platform}:Shared){
   }catch(e){setError(e instanceof Error?e.message:'注册失败')}finally{setBusy(false)}
  }
  function showAuth(mode:'browse'|'login'|'register'){setAuthMode(mode);setError('');setPassword('');setRepeat('');setChallenge(undefined);setCode('');if(mode==='login'){setLoginMethod('账号密码');setAccount('V001')}if(mode==='register'){setEmail('');setContactType('sms')}}
- function chat(e:MarketEntry){setSelectedSession('');rememberView('我的会话',e.key);setEntryKey(e.key);setPage('我的会话')}
+ function chat(e:MarketEntry){if(!visitor)return;const viewer=visitorKey(visitor.id);setStore(s=>recordMarketplaceEntry(s,e,viewer));setSelectedSession('');rememberView('我的会话',e.key);setEntryKey(e.key);setPage('我的会话')}
  function navigate(p:string){setSelectedSession('');rememberView(p);setFocusedUsage('');setPage(p);setAccountMenu(false);setEntryKey('');if(p==='我的会话')setSessionQuery('')}
- function openLedgerRecord(kind:'usageId',id:string){
+ function openLedgerRecord(kind:'orderId'|'usageId',id:string){
   navigate('服务记录');
-  setFocusedUsage(id);
+  if(kind==='usageId')setFocusedUsage(id);
   history.replaceState({...history.state,visitorView:{...history.state?.visitorView,[kind]:id}},'');
  }
  function logout(){drafts.current.clear();sessionStorage.removeItem('digital-avatar-visitor');sessionStorage.removeItem('visitor-market-return');setId(null);setPage('资源广场');setEntryKey('');setAccountMenu(false);setAuthMode('browse');history.replaceState({...history.state,visitorView:undefined},'')}
@@ -383,10 +383,10 @@ export function VisitorWorkspace({store,setStore,platform}:Shared){
  <main>{page==='公开作品'&&<VisitorPublicWorks key={entryKey} store={store} selected={entryKey} onSelect={id=>{rememberView('公开作品',id);setEntryKey(id)}} onBack={()=>navigate('公开作品')} onBrowse={()=>navigate('资源广场')}/>}
  {page==='资源广场'&&<MarketDirectory store={store} entries={entries} kind={kind} query={query} setKind={setKind} setQuery={setQuery} onOpen={chat}/>}
  {page==='我的会话'&&<div className="visitor-conversation-workspace"><div className="visitor-conversation-heading"><h1>我的会话</h1><p>继续已有对话，或从资源广场开启新会话。</p></div><div className="market-session-layout"><VisitorSessionList canNew={!!entry} sessions={sessions} entries={entries} query={sessionQuery} onQuery={setSessionQuery} onUpdate={(id,change)=>{if(change.archived&&(selectedSession===id||!selectedSession&&entryKey&&sessions.find(c=>c.agentKey===entryKey&&!c.archivedAt)?.id===id))setSelectedSession(id);setStore(s=>updateMarketConversation(s,principal,id,change))}} onNew={()=>{if(!entry){navigate('资源广场');return}const existing=sessions.find(c=>c.agentKey===entry.key&&!c.archivedAt&&!c.messages.length);const result=existing?{store,id:existing.id}:startMarketConversation(store,principal,platform,entry.key);if(!result.id)return;setStore(result.store);rememberView('我的会话',entry.key,result.id);setSelectedSession(result.id)}} selectedId={selectedSession||sessions.find(x=>x.agentKey===entryKey)?.id} onSelect={c=>{rememberView('我的会话',c.agentKey,c.id);setSelectedSession(c.id);setEntryKey(c.agentKey)}}/>{(entry||sessions.some(c=>c.agentKey===entryKey))?<MarketConversation key={selectedSession||entryKey} sessionId={selectedSession||undefined} drafts={drafts.current} store={store} setStore={setStore} platform={platform} principal={principal} entryKey={entryKey}/>:<VisitorConversationEmpty unavailable={!!entryKey} hasHistory={sessions.some(c=>!c.archivedAt)} onBrowse={()=>navigate('资源广场')}/>}</div></div>}
- {page==='服务记录'&&<section className="visitor-detail-page"><div className="visitor-page-heading"><div><h1>服务记录</h1><p>查看会话扣费明细。</p></div></div><ServiceUsagePanel key={focusedUsage||"all"} focusedId={focusedUsage||undefined} store={store} principalId={visitorKey(visitor.id)} onSession={id=>{const c=sessions.find(x=>x.id===id);if(c){rememberView('我的会话',c.agentKey,c.id);setSelectedSession(c.id);setEntryKey(c.agentKey);setPage('我的会话')}}}/></section>}
- {page==='我的账户'&&<section className="visitor-account-page"><div className="visitor-page-heading"><div><h1>我的账户</h1><p>查看积分余额、充值与积分流水。</p></div></div>
- <div className="visitor-account-summary"><VisitorProfilePanel store={store} visitor={visitor} setStore={setStore}/><div className="visitor-balance"><span className="visitor-balance-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="6" width="18" height="14" rx="3" stroke="currentColor" strokeWidth="1.7"/><path d="M3 9V6a2 2 0 0 1 2-2h12" stroke="currentColor" strokeWidth="1.7"/><path d="M21 12h-5a2 2 0 0 0 0 4h5" stroke="currentColor" strokeWidth="1.7"/></svg></span><div><span>积分余额</span><strong>{remotePayments?(remoteBalance===null?'—':remoteBalance.toFixed(4)):visitor.points.toFixed(4)}</strong></div><VisitorRecharge key={visitor.id} visitorId={visitor.id} setStore={setStore} onBalance={setRemoteBalance} onLedger={setPaymentLedger}/><small>用于资源服务调用</small></div></div>
- {remotePayments?<PaymentLedgerPanel key={visitor.id} visitorId={visitor.id} revision={paymentLedger}/>:<> <div className="visitor-account-ledger"><h2>积分流水</h2>{visitor.ledger.length?<div className="visitor-table-wrap"><table className="visitor-ledger"><thead><tr><th>时间</th><th>变动积分</th><th>关联记录</th></tr></thead><tbody>{(remotePayments?paymentLedger:visitor.ledger).map(l=><tr key={l.orderId+':'+l.amount}><td>{new Date(l.time).toLocaleString('zh-CN',{hour12:false})}</td><td>{l.amount>0?'+':''}{l.amount.toFixed(4)}</td><td>{store.serviceUsage?.some(x=>x.id===l.orderId&&x.buyerId===visitorKey(visitor.id))?<button onClick={()=>openLedgerRecord('usageId',l.orderId)}>查看会话计量</button>:l.orderId.startsWith('recharge:')?'模拟充值':l.orderId.startsWith('allocation:')?'管理端分配':l.orderId.startsWith('opening:')?'初始余额':l.orderId}</td></tr>)}</tbody></table></div>:<div className="visitor-empty"><p>暂无积分流水。充值或使用服务后可查看积分变动。</p><button onClick={()=>navigate('资源广场')}>浏览资源广场</button></div>}</div></>}
+ {page==='服务记录'&&<section className="visitor-detail-page visitor-finance-page"><div className="visitor-page-heading"><div><h1>{translate('服务记录')}</h1><p>{translate('查看会话扣费明细。')}</p></div>{focusedUsage&&<button type="button" onClick={()=>navigate('我的账户')}>{translate('返回我的账户')}</button>}</div><ServiceUsagePanel key={focusedUsage||"all"} focusedId={focusedUsage||undefined} store={store} principalId={visitorKey(visitor.id)} onBrowse={()=>navigate('资源广场')} onSession={id=>{const c=sessions.find(x=>x.id===id);if(c){rememberView('我的会话',c.agentKey,c.id);setSelectedSession(c.id);setEntryKey(c.agentKey);setPage('我的会话')}}}/></section>}
+ {page==='我的账户'&&<section className="visitor-account-page visitor-finance-page"><div className="visitor-page-heading"><div><h1>{translate('我的账户')}</h1><p>{translate('查看积分余额、充值与积分流水。')}</p></div></div>
+ <div className="visitor-account-summary"><VisitorProfilePanel store={store} visitor={visitor} setStore={setStore}/><div className="visitor-balance"><span className="visitor-balance-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="6" width="18" height="14" rx="3" stroke="currentColor" strokeWidth="1.7"/><path d="M3 9V6a2 2 0 0 1 2-2h12" stroke="currentColor" strokeWidth="1.7"/><path d="M21 12h-5a2 2 0 0 0 0 4h5" stroke="currentColor" strokeWidth="1.7"/></svg></span><div><span>{translate('积分余额')}</span><strong>{remotePayments?(remoteBalance===null?'—':remoteBalance.toFixed(4)):visitor.points.toFixed(4)}</strong></div><VisitorRecharge key={visitor.id} visitorId={visitor.id} setStore={setStore} onBalance={setRemoteBalance} onLedger={setPaymentLedger} onBalanceError={setBalanceError} balanceRefresh={balanceRefresh}/>{remotePayments&&balanceError&&<div role="status" className="visitor-balance-error"><span>{translate(balanceError)}</span><button onClick={()=>{setBalanceError('');setBalanceRefresh(n=>n+1)}}>{translate('重新加载余额')}</button></div>}<small>{translate('用于资源服务调用')}</small></div></div>
+ {remotePayments?<PaymentLedgerPanel key={visitor.id} visitorId={visitor.id} revision={paymentLedger}/>:<VisitorAccountLedger key={visitor.id} ledger={visitor.ledger} orderNames={new Map()} usageNames={new Map((store.serviceUsage||[]).filter(x=>x.buyerId===visitorKey(visitor.id)).map(x=>[x.id,x.productName||x.productId]))} onOpen={openLedgerRecord} onBrowse={()=>navigate('资源广场')}/>}
  <p className="visitor-section-hint">{remotePayments?'此处展示服务端充值流水。其他业务流水需从对应账本查询。':'演示账号、积分及服务记录保存在当前浏览器。'}</p></section>}
  </main></div>
 }
