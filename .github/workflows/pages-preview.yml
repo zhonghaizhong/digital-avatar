@@ -35,6 +35,7 @@ jobs:
           restore-keys: npm-${{ runner.os }}-node22-
       - run: npm ci --no-audit --no-fund --prefer-offline
       - run: node --experimental-strip-types --test tests/*.test.mjs
+      - run: npm run check:localization
       - run: npm run build -- --base=./
         env:
           VITE_VERIFICATION_API_URL: ${{ vars.VITE_VERIFICATION_API_URL }}
