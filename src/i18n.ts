@@ -28,6 +28,7 @@ export function applyDefaultLanguage(next:Language,explicit=false){
  if(typeof document!=='undefined')document.documentElement.lang=next==='zh'?'zh-CN':'en';
  listeners.forEach(fn=>fn());
 }
+export function joinLabel(...parts:string[]){return parts.join(language==='en'?' ':'')}
 export function formatMessage(key:string,values:Record<string,string|number>){return formatLocalized(language,key,values)}
 export function useLanguage(){return useSyncExternalStore(subscribe,getLanguage,getLanguage)}
 
