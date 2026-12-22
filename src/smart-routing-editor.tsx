@@ -1,4 +1,4 @@
-import {translate as tr} from './i18n';
+import {translate as tr, joinLabel} from './i18n';
 import {useState} from 'react';
 import type {Model} from './identity';
 import {emptySmartRouting,smartGroups,smartGroupLabels,smartModelEligible} from './smart-model-routing';
@@ -15,8 +15,8 @@ function ModelOrder({group,policy,models,onChange}:{group:SmartGroup;policy:Smar
    {!!i&&<button aria-label={tr('上移')+' '+tr(smartGroupLabels[group])+' '+(i+1)} onClick={()=>move(i,-1)}>上移</button>}
    {i<ids.length-1&&<button aria-label={tr('下移')+' '+tr(smartGroupLabels[group])+' '+(i+1)} onClick={()=>move(i,1)}>下移</button>}
    <button aria-label={tr('移除')+' '+tr(smartGroupLabels[group])+' '+(i+1)} onClick={()=>onChange(ids.filter(x=>x!==id))}>移除</button></div></div>)}
-  {eligible.length>8&&<input aria-label={'搜索'+tr(smartGroupLabels[group])+' '+tr('模型')} placeholder="搜索供应商或模型" value={query} onChange={e=>{setQuery(e.target.value);setSelected('')}}/>}
-  {!!available.length&&<div className="smart-add"><select aria-label={tr(smartGroupLabels[group])+' '+tr('模型')} value={available.some(m=>String(m.id)===selected)?selected:''} onChange={e=>setSelected(e.target.value)}>
+  {eligible.length>8&&<input aria-label={'搜索'+joinLabel(tr(smartGroupLabels[group]),tr('模型'))} placeholder="搜索供应商或模型" value={query} onChange={e=>{setQuery(e.target.value);setSelected('')}}/>}
+  {!!available.length&&<div className="smart-add"><select aria-label={joinLabel(tr(smartGroupLabels[group]),tr('模型'))} value={available.some(m=>String(m.id)===selected)?selected:''} onChange={e=>setSelected(e.target.value)}>
    <option value="">选择模型</option>{available.map(m=><option key={m.id} value={m.id}>{m.provider} · {m.name}</option>)}</select>
    <button disabled={!available.some(m=>String(m.id)===selected)} onClick={()=>{onChange([...ids,+selected]);setSelected('');setQuery('')}}>添加</button></div>}
   {!available.length&&!ids.length&&<small className="muted">{tr({general:'需要已启用并接入的文本对话模型。',reasoning:'需要声明支持推理模式的文本模型。',vision:'需要支持图片输入、文本输出且接口支持图片的模型。'}[group])}</small>}
