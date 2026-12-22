@@ -11,7 +11,7 @@
 
 ## 检查
 
-运行 `npm run check:localization` 检查新增静态界面词条。现有未翻译词条保存在指纹基线中，严格检查模型分配相关组件。使用 `node tests/localization-audit.mjs --report` 查看待补词条。修复后可删除对应基线指纹，避免重新引入。
+运行 `npm run check:localization` 检查新增静态界面词条。现有未翻译词条保存在指纹基线中，严格检查模型分配相关组件。CI 使用 `--changed` 检查本次变更的界面文件，避免其他分支继承的历史词条阻塞发布。使用 `node tests/localization-audit.mjs --report` 查看待补词条。修复后可删除对应基线指纹，避免重新引入。
 
 运行 `node --experimental-strip-types tests/model-localization-browser.mjs` 验证模型分配页面的中英文切换、各标签、白名单及检查弹窗。运行 `node --experimental-strip-types --test tests/localization.test.mjs` 验证转换不会修改选项值及业务标识。
 
