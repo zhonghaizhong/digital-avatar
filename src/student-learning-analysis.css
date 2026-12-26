@@ -22,10 +22,10 @@
 .student-learning-analysis .study-metrics .metric>small{font-size:14px;color:#6b748d;line-height:1.5}
 .student-learning-analysis .study-metric-link:hover{transform:translateY(-1px);box-shadow:0 8px 20px #5042b010}
 .student-learning-analysis .student-study-grid{
- display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:22px;align-items:start;
+ display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:22px;align-items:stretch;
 }
 .student-learning-analysis .study-compact{
- min-width:0;min-height:275px;margin:0;padding:26px 28px 24px;
+ min-width:0;min-height:275px;height:100%;align-self:stretch;margin:0;padding:26px 28px 24px;
  background:#fff;border:1px solid #e7e7f3;border-radius:18px;
  box-shadow:0 4px 18px #293b5c08;
 }
