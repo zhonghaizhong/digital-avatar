@@ -226,7 +226,7 @@ export function ModelRoutingPanel({store,user,setStore,notify,onModels,leaveGuar
  {draft.restrictUsers&&<RoutingUserEditor store={store} ids={draft.allowedUserIds} onChange={allowedUserIds=>patch({allowedUserIds})}/>}</section></RoutingPanel>
  {previewOpen&&<div className="overlay" onClick={closePreview}><div className="modal routing-preview-modal" ref={previewDialog} role="dialog" aria-modal="true" aria-label="路由与回答测试" onClick={e=>e.stopPropagation()}><div className="modal-head"><div><h2>路由与回答测试</h2><p className="muted">输入一条常见问题，系统会按当前规则选择模型并实际返回回答。</p></div><button className="routing-preview-close" aria-label="关闭" onClick={closePreview}><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15"/></svg></button></div><section className="routing-section">
  <div className="routing-preview-source">当前使用 · {previewSource==='draft'?'未保存的草稿':'已保存配置'}</div>
- <label className="field routing-preview-question">测试问题<textarea data-dialog-initial-focus maxLength={2000} value={testText} placeholder="输入一条常见问题" onChange={e=>{setTestText(e.target.value);setResult('')}}/></label>
+ <label className="field routing-preview-question">测试问题<textarea data-dialog-initial-focus maxLength={2000} value={testText} placeholder={tr('输入一条常见问题')} onChange={e=>{setTestText(e.target.value);setResult('')}}/></label>
  <p className="routing-preview-cost">发送后会真实调用选中的模型，可能产生供应商接口费用；平台用量按当前计费规则记录。</p>
  <details className="routing-preview-advanced"><summary><span>高级场景设置（账号 / 课程 / 场景）</span></summary>
  <div className="routing-preview-fields">
