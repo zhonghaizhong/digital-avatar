@@ -66,10 +66,10 @@ try{
  if(process.env.ROUTING_DIALOG_SCREENSHOT)await preview.screenshot({path:process.env.ROUTING_DIALOG_SCREENSHOT});
  assert.equal(await preview.getByText('当前使用 · 未保存的草稿').count(),1);
  assert.equal(await preview.getByLabel('测试问题').isVisible(),true);
+ await preview.getByText('高级场景设置（账号 / 课程 / 场景）',{exact:true}).click();
  assert.equal(await preview.getByLabel('模拟身份').isVisible(),true);
  assert.equal(await preview.getByLabel('模拟课程').isVisible(),true);
  assert.equal(await preview.getByLabel('测试问题').evaluate(el=>el===document.activeElement),true);
- await preview.getByText('高级场景设置（账号 / 课程 / 场景）',{exact:true}).click();
  assert.equal(await preview.getByLabel('验证配置来源').inputValue(),'draft');
  await preview.getByLabel('验证配置来源').selectOption('saved');await preview.getByLabel('验证配置来源').selectOption('draft');
  await preview.getByRole('button',{name:'关闭'}).click();

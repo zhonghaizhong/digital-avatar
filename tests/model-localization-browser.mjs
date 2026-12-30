@@ -48,7 +48,7 @@ try{
  assert.doesNotMatch(securityLabels.join(' '),/[\u3400-\u9fff]/);
  await page.getByRole('button',{name:'Routing and response test'}).click();
  const dialog=page.getByRole('dialog');
- await dialog.getByText('Advanced settings',{exact:true}).click();
+ await dialog.getByText('Advanced scenario settings (account / course / scenario)',{exact:true}).click();
  // User and course option values remain in their original language.
  const labels=await dialog.locator('h2, p, label, button, summary, small, .routing-preview-source').allTextContents();
  assert.doesNotMatch(labels.join(' '),/[\u3400-\u9fff]/);
