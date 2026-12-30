@@ -46,7 +46,7 @@ try{
  await panel.getByRole('checkbox',{name:'Enable the model access allowlist'}).check();
  const securityLabels=await panel.locator('h3, .routing-user-filters label, button, .routing-user-summary').allTextContents();
  assert.doesNotMatch(securityLabels.join(' '),/[\u3400-\u9fff]/);
- await page.getByRole('button',{name:'Check model selection'}).click();
+ await page.getByRole('button',{name:'Routing and response test'}).click();
  const dialog=page.getByRole('dialog');
  await dialog.getByText('Advanced settings',{exact:true}).click();
  // User and course option values remain in their original language.
