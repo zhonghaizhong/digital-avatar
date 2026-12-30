@@ -30,7 +30,7 @@ try{
  await btn('路由与回答测试').click();
  const preview=p.getByRole('dialog',{name:'路由与回答测试'});await preview.waitFor();
  await preview.getByLabel('测试问题').fill('请推导公式');
- await preview.getByText('当前使用 · 未保存的草稿').waitFor();
+ await preview.getByText('当前使用 · 已保存配置').waitFor();
  await preview.getByRole('button',{name:'关闭'}).click();
  await btn('退出登录').click();
  const modelConfig=await p.evaluate(()=>{const s=JSON.parse(localStorage.getItem('digital-avatar-demo-v2'));const m=s.models.find(x=>x.name==='test-model');return {modelId:m.id,model:m.name,inputRate:m.pointRates.inputRate,outputRate:m.pointRates.outputRate}}),calls=[];
