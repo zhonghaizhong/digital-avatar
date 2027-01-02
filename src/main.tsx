@@ -418,7 +418,8 @@ function Workspace({store,user,setStore,onLogout}:{store:Store;user:User;setStor
   setPendingStudy(null);
   if(!ok&&studyCourseRef.current===courseId)setQuestion(old=>old&&old.trim()!==q.trim()?q+'\n'+old:old||q);
  }
- function cancelStudyWait(){const controller=studyAIAbort.current;if(!controller)return;studyAIAbort.current=null;controller.abort();studySendingRef.current=false;setStudySending(false);setPendingStudy(null);setQuestion(old=>old.trim()?old:pendingStudy?.q||'');setToast('已停止等待，问题已恢复。服务端可能已处理请求。')}
+ const studyTurnRecoveryKey='digital-avatar:pending-course-chat:'+user.id,studyRequestIdentityKey='digital-avatar:course-chat-request:'+user.id;
+ function cancelStudyWait(){const controller=studyAIAbort.current;if(!controller)return;try{sessionStorage.removeItem(studyTurnRecoveryKey);sessionStorage.removeItem(studyRequestIdentityKey)}catch{}studyAIAbort.current=null;controller.abort();studySendingRef.current=false;setStudySending(false);setPendingStudy(null);setQuestion(old=>old.trim()?old:pendingStudy?.q||'');setToast('已停止等待，问题已恢复。服务端可能已处理请求。')}
  const studyAIRequest=useRef<{signature:string;id:string}|null>(null);
  const [sharedAI,setSharedAI]=useState<CourseAIConfig|null>(null);
  const [studyAIChecking,setStudyAIChecking]=useState(false),[studyAIRefresh,setStudyAIRefresh]=useState(0);
@@ -636,8 +637,9 @@ function Workspace({store,user,setStore,onLogout}:{store:Store;user:User;setStor
      const messages=studentAIMessages(q,sceneMode,candidates,courseAvatar?.personality,course.name,memories,teacherPlanNotes.map(n=>[n.title,n.book,n.chapter,n.content].filter(Boolean).join('\n')),courseAvatar?.name,skillInstructions,recentHistory,reviewScope,sceneMode==='作业辅导'?homeworkContext:undefined),estimate=teachingQuote(messages,rates);
    if(Math.min(store.personal[user.id]?.points||0,spendablePoints(store.personal[user.id]?.ledger||[],targetId))<estimate){setToast('积分不足以覆盖本次预估费用，请联系教师');return}
    const signature=JSON.stringify([targetId,q,selected,sourceAssetVersions,model.id,sharedAI?.revision,sceneMode,courseAvatarVersion,skillInstructions,recentHistory,sceneMode==='作业辅导'?homeworkContext:undefined,candidates.filter(c=>c.source.kind==='avatarKnowledge')]);
-   if(studyAIRequest.current?.signature!==signature)studyAIRequest.current={signature,id:crypto.randomUUID()};
-   const requestId=studyAIRequest.current.id;
+   if(studyAIRequest.current?.signature!==signature){let prior:{signature?:string;id?:string}|null=null;try{prior=JSON.parse(sessionStorage.getItem(studyRequestIdentityKey)||'null')}catch{}studyAIRequest.current=prior?.signature===signature&&typeof prior.id==='string'?{signature,id:prior.id}:{signature,id:crypto.randomUUID()};try{sessionStorage.setItem(studyRequestIdentityKey,JSON.stringify(studyAIRequest.current))}catch{}}
+   const requestId=studyAIRequest.current.id,managedStudentTurn=!!sharedAI||!import.meta.env.DEV;
+   if(managedStudentTurn)try{sessionStorage.setItem(studyTurnRecoveryKey,JSON.stringify({version:1,managed:true,courseId:targetId,question:q,mode:sceneMode,sources:selected,signature,id:requestId,createdAt:Date.now()}))}catch{setToast('浏览器无法暂存本轮恢复信息；若刷新页面，正在生成的回复可能无法自动接回。')}
    const result=await requestStudentAI(model,messages,controller.signal,{courseId:targetId,authorizedCourseIds:courseIds(store,user),id:requestId,shared:sharedAI});
    if(controller.signal.aborted)return;
    const current=studyLatest.current;
@@ -651,7 +653,7 @@ function Workspace({store,user,setStore,onLogout}:{store:Store;user:User;setStor
    studyAIRequest.current=null;
    const courseAvatarAfter=activeCourseAvatar(next,targetId),savedCourseTurn=next.personal[user.id]?.courseChats?.at(-1);
    if(courseAvatarAfter&&savedCourseTurn)next=captureInteractionMemory(next,{ownerId:courseAvatarAfter.ownerId,avatarId:courseAvatarAfter.avatarId,participantId:user.id,participantName:user.name,kind:'课程学习',courseId:targetId,sourceRef:'course:'+targetId+':'+requestId,question:q,answer:savedCourseTurn.a});
-   persistEditorStore(next,current);studyLatest.current=next;setStore(next);completed=true;
+   persistEditorStore(next,current);studyLatest.current=next;setStore(next);completed=true;if(managedStudentTurn)try{sessionStorage.removeItem(studyTurnRecoveryKey);sessionStorage.removeItem(studyRequestIdentityKey)}catch{}
   }catch(e){if(!controller.signal.aborted)setToast(courseAvatar?courseAvatar.name+' 暂时无法回复，未切换到原课程助手。请重试或联系教师。':e instanceof Error?e.message:'AI 答疑失败，问题已保留')}
   finally{if(studyAIAbort.current===controller){finishStudy(targetId,q,completed);studyAIAbort.current=null;studySendingRef.current=false;setStudySending(false)}creditsChanged()}
  }
@@ -685,6 +687,23 @@ function Workspace({store,user,setStore,onLogout}:{store:Store;user:User;setStor
    if(studyAIAbort.current===controller){finishStudy(input.courseId,input.q,completed);studyAIAbort.current=null;studySendingRef.current=false;setStudySending(false)}
   }
  }
+ const studyRecoveryStarted=useRef(false);
+ useEffect(()=>{
+  if(user.role!=='学生端'||studyRecoveryStarted.current)return;
+  let saved:{version?:number;managed?:boolean;courseId?:number;question?:string;mode?:string;sources?:string[];createdAt?:number}|null=null;
+  try{saved=JSON.parse(sessionStorage.getItem(studyTurnRecoveryKey)||'null')}catch{sessionStorage.removeItem(studyTurnRecoveryKey)}
+  if(!saved)return;
+  if(saved.version!==1||saved.managed!==true||typeof saved.courseId!=='number'||typeof saved.question!=='string'||!saved.question.trim()||Date.now()-(saved.createdAt||0)>24*60*60*1000){sessionStorage.removeItem(studyTurnRecoveryKey);return}
+  const target=data.courses.find(item=>item.id===saved!.courseId);
+  if(!target){sessionStorage.removeItem(studyTurnRecoveryKey);setToast('上次未完成的课程回复无法恢复：课程授权已变化。');return}
+  const nextSources=target.materials.filter(material=>saved!.sources?.includes(material));
+  if(courseId!==target.id){setCourseId(target.id);setSources(nextSources);if(saved.mode)setMode(saved.mode);return}
+  if(saved.mode&&mode!==saved.mode){setSources(nextSources);setMode(saved.mode);return}
+  if(studyAIChecking)return;
+  if(studyAIError){setQuestion(saved.question);setToast('上次未完成的回复已恢复到输入框；AI 服务检查失败，请检查服务后重新发送。');studyRecoveryStarted.current=true;return}
+  studyRecoveryStarted.current=true;setSources(nextSources);setWorkbenchPane('chat');setToast('正在接回上次未完成的模型回复…');
+  void send(saved.question,nextSources);
+ },[user.id,user.role,courseId,mode,data.courses,studyAIChecking,studyAIError,sharedAI]);
  function save(confirmed=false){if(!modal)return;const m=modal;const required=(k:string)=>!!draft[k]?.trim();if(m.type==='avatar'){if(!required('name'))return setToast('请输入分身名称');const a:Avatar={id:m.id||Date.now(),name:draft.name,intro:draft.intro||'',identity:draft.identity||'',style:draft.style||'',visibility:draft.visibility||'仅自己',consultation:draft.visibility==='公开'&&draft.consultation==='true'};setData(d=>({...d,avatars:m.id?d.avatars.map(x=>x.id===m.id?a:x):[...d.avatars,a]}))}
  else if(m.type==='course'){
   const name=draft.name?.trim()||'',classIds:string[]=JSON.parse(draft.classIds||'[]'),year=(draft.academicYear||'').trim().replace(/[-—]/g,'–');

@@ -63,7 +63,7 @@ export function ArtifactDownload({item,store,user,notify}:Pick<Props,'store'|'us
   }
  }catch(e){notify(e instanceof Error?e.message:'下载失败，请重试')}finally{setBusy(false)}};
  if(item.kind==='教学产物')return <div className="teaching-artifact-exports" role="group" aria-label="导出教学产物"><span>{busy?'正在导出':'导出'}</span><button disabled={busy} onClick={()=>void save('pdf')}>PDF</button><button disabled={busy} onClick={()=>void save('word')}>Word</button><button disabled={busy} onClick={()=>void save('ppt')}>PPT</button></div>;
- return <button disabled={busy} onClick={()=>void save()}>{busy?'正在导出…':item.studio?.kind==='课件PPT'?'下载PPT':item.studio?.kind==='记忆闪卡'?'导出闪卡 PDF':'下载文本'}</button>
+ return <button disabled={busy} onClick={()=>void save()}>{busy?'正在准备文件…':item.studio?.kind==='课件PPT'?'下载PPT':item.studio?.kind==='记忆闪卡'?'下载 PDF':'下载文本'}</button>
 }
 export function StudioArtifactView({item,store,user,setStore,notify,onNote,initialQuizIndex,retryQuiz,onExit,preview=false,publicView=false,editable=false,onOutputChange}:Props&{item:LearningArtifact;initialQuizIndex?:number;retryQuiz?:boolean;onExit?:()=>void;preview?:boolean;publicView?:boolean;editable?:boolean;onOutputChange?:(output:StudioOutput)=>void}){
  const output=item.studio!,[index,setIndex]=useState(0),[flip,setFlip]=useState(false),[expanded,setExpanded]=useState<number[]>([]),[zoom,setZoom]=useState(100),[citation,setCitation]=useState<{source:string;label:string}|null>(null),[previewMastered,setPreviewMastered]=useState<number[]>([]);
