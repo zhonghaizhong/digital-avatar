@@ -910,7 +910,7 @@ test('demo learning-note fixtures are one-time, scoped, non-destructive and free
  let {s,a,b,c}=setup();const originalPoints=s.personal[a.id].points,originalLedger=s.personal[a.id].ledger;
  s=migrateDemoLearningNotes(s);const notes=notesFor(s,a);
  assert.equal(notes.length,6);assert.equal(notesFor(s,b).length,0);assert.equal(notesFor(s,c).length,0);
- assert.ok(notes.every(n=>n.title.startsWith('【演示】')));
+ assert.ok(notes.every(n=>n.title&&!n.title.startsWith('【演示】')));
  assert.ok(notes.some(n=>n.courseId===undefined));assert.ok(notes.some(n=>noteSections(n).length===2));
  const linked=notes.find(n=>n.chatSnapshot);assert.ok(linked);assert.equal(noteSourceAllowed(s,a,linked),true);
  assert.equal(s.personal[a.id].points,originalPoints);assert.deepEqual(s.personal[a.id].ledger,originalLedger);

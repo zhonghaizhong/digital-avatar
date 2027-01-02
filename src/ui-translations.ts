@@ -587,7 +587,7 @@ JPG、PNG、WebP，最大 5 MB，自动居中裁剪。|JPG, PNG or WebP, up to 5
 请输入密码|Enter Password
 显示密码|Show Password
 隐藏密码|Hide Password
-演示账号|Demo Account
+账户类型|Account type
 账号或密码错误，或当前角色未获授权|Invalid credentials or insufficient role access
 查看个人身份及授权信息。|View your identity and access information.
 查看授权课程的简介、学期、封面和教学状态；保存后同步学生课程卡片与详情。|Manage course details and teaching status. Changes appear in student course views.
@@ -957,7 +957,7 @@ JPG、PNG、WebP，最大 5 MB，自动居中裁剪。|JPG, PNG or WebP, up to 5
 输入 / 输出 Token|Input / Output Tokens
 扣费积分|Credits Charged
 搜索服务或会话编号|Search services or conversation IDs
-真实调用使用供应商返回的 Token，演示记录使用估算值。每次调用的输入、输出和扣费均记录在这里。|Live calls use provider-reported tokens. Demo records use estimates. Input, output and charges are recorded here.
+调用用量优先采用供应商返回数据；无法获取时显示系统估算值。本人使用照常扣费，作者不获得自有收益。|Usage prefers provider-reported data; system estimates are shown when unavailable. The caller is charged normally; the author earns no ownership income.
 · 安排学生|· Assigned students
 学生经教师初验和平台终验通过后发放一次。|Awarded once after teacher and platform approval.
 学生自主完成奖励|Student independent completion reward
@@ -1072,7 +1072,7 @@ JPG、PNG、WebP，最大 5 MB，自动居中裁剪。|JPG, PNG or WebP, up to 5
 截止日期 ·|Deadline ·
 提交内容将交给授课教师初验。选择产物后，请确认其内容可与教师共享。|Your submission goes to the course teacher for initial review. Confirm that selected work can be shared with the teacher.
 提交说明|Submission guidance
-教学演示记录|Teaching demonstration record
+教师教学记录|Teacher lesson records
 验收流程|Review process
 切换验收状态查看其他记录。|Change the review status to see other records.
 教师初验后由平台终验。学生终验通过后发放奖励，全部参与学生通过后向领取教师发放一次。|The platform performs the final review after the teacher's initial review. Students receive rewards on final approval. The teacher receives one reward after all participants pass.
@@ -2503,9 +2503,9 @@ CSV 名单预览|CSV roster preview
 批量新增账号|Bulk add accounts
 批量账号 CSV 内容|Bulk account CSV content
 检查结果|Validation
-模板只有表头，不含示例账号；请保留表头并从第二行开始填写，每行一位账号。|The template contains headers only. Keep the headers, start entering data on the second row, and use one row per account.
+请保留首行字段名称，并从第二行开始填写，每行一位账号。|Keep the field names in the first row and enter one account per row starting on the second row.
 用户管理 · 批量开通|User management · Bulk onboarding
-示例仅供参考，请替换为真实名单；账号编号由系统生成，组织和班级在本窗口单独设置。|This is an example only. Replace it with your roster. Account IDs are generated automatically; set the organization and classes separately in this dialog.
+字段顺序与下载模板一致；账号编号由系统生成，组织和班级在本窗口单独设置。|Use the same field order as the downloaded template. Account IDs are generated automatically; set the organization and classes here.
 等待导入名单|Waiting for roster
 行。|rows.
 账号类型|Account type

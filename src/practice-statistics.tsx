@@ -54,7 +54,7 @@ export function PracticeStatistics({store,courses,classes,assignments,runs,canRe
    {view==='details'&&<div className="practice-metrics">
     {([['参与学生',totals.participants,Users],['已验收人次',totals.accepted,ClipboardCheck],['至少两次验收人数',totals.twice,Layers3],['待验收人次',totals.pending,BookOpen]] as const).map(([label,value,Icon])=><div className="practice-metric" key={label}><Icon size={18}/><span>{translate(label)}</span><strong>{value}</strong></div>)}
    </div>}
-   {(view==='overview'||view==='details')&&<p className="practice-note">人数按账号去重；同一实验多次提交只计一次。统计不含教学演示和自主练习。</p>}
+   {(view==='overview'||view==='details')&&<p className="practice-note">人数按账号去重；同一实验多次提交只计一次。统计不含教师教学记录与自主练习记录。</p>}
    {view==='overview'&&<section className="practice-surface"><div className="practice-section-title"><h3>{translate('课程实验汇总')}</h3><span>{matchingGroups.length}</span></div>
     {matchingGroups.length?<><div className="practice-table"><table><thead><tr><th>课程</th><th>学年</th><th>班级</th><th>实验安排</th><th>参与学生</th><th>已验收</th><th>至少两次验收</th><th>操作</th></tr></thead>
      <tbody>{matchingGroups.slice(safePage*size,(safePage+1)*size).map(g=><tr key={g.key}><td><strong>{g.name}</strong></td><td>{g.key==='__independent'?'—':g.year||'未设置学年'}</td><td>{g.key==='__independent'?'—':new Set(g.classes.map(c=>c.course.classId)).size}</td><td>{g.counts.assignments}</td><td>{g.counts.participants}</td><td>{g.counts.accepted}</td><td>{g.counts.twice}</td><td><button onClick={()=>drill(g.key)}>查看明细</button></td></tr>)}</tbody></table></div>{paging}</>:empty}
