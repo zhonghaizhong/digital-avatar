@@ -163,7 +163,7 @@ export function RoomComposer({store,user,platform,setStore,roomId,drafts,preferr
  {pendingFile&&<PendingAttachment file={pendingFile} disabled={sending} onRemove={()=>setPendingFile(null)}/>}
  {attachmentError&&<p role="alert">{attachmentError}</p>}
  {entry&&<small className="muted">服务仅接收本次输入。附件随群消息共享。{rates&&` 输入 ${rates.inputRate} / 输出 ${rates.outputRate} 积分 / 1000 Token。`}</small>}
- {entry&&!realMode&&<small className="muted">当前为演示回复，平台配置可用模型后将调用模型。</small>}
+ {entry&&!realMode&&<small className="muted">当前未调用模型，请在平台完成模型配置后重试。</small>}
  <div className="room-compose-toolbar chat-new-toolbar"><ComposerTools compact attachmentLimitMB={attachmentLimitMB} disabled={sending} onListeningChange={setListening} onFile={f=>{if(!pendingFile||window.confirm("替换当前待发送附件？"))setPendingFile(f)}} onInsert={value=>{const next=text+(text.trim()?"\n":"")+value;if(next.length>2000)return false;setText(next);return true}}/>{sending?<button type="button" className="room-send-button" onClick={()=>{sessionStorage.removeItem(recoveryKey);setRecovery(undefined);recoveryStarted.current=true;abortRef.current?.abort()}}>停止等待</button>:<button className="primary room-send-button" disabled={listening||!!attachmentError||(!text.trim()&&!pendingFile)||!!quote&&quote.points>available}>{mentionedAgent?'发送并请智能体回复':'发送'}</button>}</div>
  <small className="room-compose-status muted">{entry?`问题和回复对群成员可见 · 由你支付积分${quote?' · 预计 '+quote.points.toFixed(4)+' 积分':''} · 可用积分 ${available.toFixed(4)}`:'群消息对成员可见 · Enter 发送，Shift + Enter 换行'}{!entries.length&&room?.productKeys!==undefined&&room.canManage?' · 尚无可用服务，可在成员管理中添加':''}</small>
  {quote&&quote.points>available&&<p role="alert">可用积分不足，请先补充积分或取消调用服务。</p>}{error&&<p role="alert">{error}</p>}

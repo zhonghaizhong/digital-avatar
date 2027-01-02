@@ -110,6 +110,7 @@ export function loadStore():Store{
 }
 // Public fixture credentials for local interaction tests only. Never use as production authentication.
 export function campusTestUser(s:Store,role:Role,account:string,password:string):User|undefined{
+ if(!import.meta.env.DEV)return;
  const id=account.trim().toUpperCase();
  const fixturePasswords:Record<string,string>={S001:'Student@2026',T001:'Teacher@2026',A001:'Admin@2026'};
  if(s.adminCredentials?.[id]||s.accountCredentials?.[id]||!Object.hasOwn(fixturePasswords,id)||fixturePasswords[id]!==password)return undefined;
