@@ -165,7 +165,8 @@
 .official-knowledge-workspace .okw-card-actions button:disabled { opacity: .45; cursor: not-allowed; }
 .okw-back-link{justify-self:start;min-height:30px;padding:3px 0;border:0!important;background:transparent!important;color:#6d6685!important;font-size:13px!important;font-weight:550}
 .okw-back-link:hover{color:#5946c4!important}
-.okw-detail-hero{display:grid;grid-template-columns:48px minmax(230px,.85fr) minmax(360px,1.3fr) auto;align-items:center;gap:16px;min-width:0;padding:21px 23px;border:1px solid #e1def4;border-radius:16px;background:linear-gradient(112deg,#fbfaff 0%,#f4f1ff 100%);box-shadow:0 4px 14px #362c7108}
+.okw-detail-layout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:16px;min-width:0}
+.okw-detail-hero{display:grid;grid-template-columns:48px minmax(0,1fr) auto;align-items:center;gap:16px;box-sizing:border-box;min-width:0;min-height:200px;padding:21px 23px;border:1px solid #e1def4;border-radius:16px;background:linear-gradient(112deg,#fbfaff 0%,#f4f1ff 100%);box-shadow:0 4px 14px #362c7108}
 .okw-detail-icon{display:grid;place-items:center;flex:none;width:48px;height:48px;border:1px solid #e2dcff;border-radius:14px;background:#ece8ff;color:#5f4bd0}
 .okw-detail-copy{flex:1;min-width:0}
 .okw-detail-title-row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
@@ -178,13 +179,13 @@
 .okw-detail-meta svg{color:#7666c8}
 .okw-detail-edit{flex:none;min-height:36px;padding:7px 12px;border:1px solid #ddd8f2!important;border-radius:9px;background:#fff!important;color:#5045a8!important;font-size:13px!important}
 .okw-detail-edit:hover{border-color:#bfb5ec!important;background:#f9f7ff!important}
-.official-knowledge-workspace .okw-retrieval{width:100%;min-width:0;box-sizing:border-box;overflow:hidden;padding:0;border:1px solid #e3e1ef;border-radius:12px;background:#fff;box-shadow:0 3px 12px #302a6006}
-.okw-retrieval-heading{display:flex;align-items:center;gap:10px;padding:11px 13px 9px;color:#30334c}
+.official-knowledge-workspace .okw-retrieval{display:flex;flex-direction:column;width:100%;min-width:0;min-height:200px;box-sizing:border-box;overflow:hidden;padding:12px;border:1px solid #e1def4;border-radius:16px;background:linear-gradient(135deg,#fff 0%,#fbfaff 100%);box-shadow:0 4px 14px #362c7108}
+.okw-retrieval-heading{display:flex;align-items:center;gap:10px;padding:2px 2px 11px;color:#30334c}
 .okw-retrieval-icon{display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:10px;background:#f0edff;color:#5f4bc9}
 .okw-retrieval-copy{display:grid;gap:3px;min-width:0}
 .okw-retrieval-copy b{font-size:14px;font-weight:650}
 .okw-retrieval-copy small{color:#7a8093;font-size:12px;font-weight:400}
-.okw-retrieval-body{display:grid;gap:11px;padding:0 13px 13px}
+.okw-retrieval-body{display:grid;align-content:start;gap:11px;flex:1;padding:0 2px 2px}
 .okw-retrieval-input{display:flex;align-items:center;gap:8px}
 .okw-retrieval-input input{flex:1;min-width:0}
 .okw-retrieval-input button{flex:none}
@@ -193,8 +194,11 @@
 .okw-retrieval-results article{padding:12px 14px;border:1px solid #e8e6f1;border-radius:10px;background:#fbfaff}
 .okw-retrieval-results article>b{color:#5046a4;font-size:13px}
 .okw-retrieval-results article>p,.okw-retrieval-results>.muted{margin:5px 0 0;color:#566077;font-size:13px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
-.official-entry-tools{justify-content:flex-end;padding:0;border:0}
-.official-entry-tools small{color:#68748b;font-size:12px}
+.official-index-control{display:inline-flex;align-items:center;gap:8px}
+.official-index-control>small{color:#768097;font-size:11px;white-space:nowrap}
+.official-rebuild-button{min-height:38px;padding:8px 11px;border:1px solid #dedbef!important;border-radius:9px;background:#fff!important;color:#5b5680!important;font-size:13px!important;white-space:nowrap}
+.official-rebuild-button:hover:not(:disabled){border-color:#beb5ec!important;background:#f8f6ff!important;color:#5140b7!important}
+.official-rebuild-button:disabled{opacity:.5;cursor:not-allowed}
 .official-entry-table{min-width:0;overflow:hidden;border:1px solid #e3e5ef;border-radius:14px;background:#fff}
 .official-entry-table>.course-list-toolbar{padding:13px 16px;border-bottom:1px solid #ececf3}
 .official-entry-table>.course-list-toolbar h2{margin:0;color:#292c43;font-size:17px}
@@ -223,22 +227,24 @@
 .official-text-preview-body{min-height:0;overflow:auto;padding:22px 28px;color:#30364e}
 .official-text-preview-body .response-markdown{font-size:14px;line-height:1.7}
 .official-text-preview>.modal-actions{justify-content:flex-end;border-top:1px solid #e9e8f2;background:#fafaff}
-@media(max-width:1100px){.okw-detail-hero{grid-template-columns:48px minmax(0,1fr) auto}.okw-retrieval{grid-column:1/-1}}
 @media(max-width:650px){
- .okw-detail-hero{grid-template-columns:40px minmax(0,1fr);align-items:flex-start;gap:11px;padding:15px}
+ .okw-detail-layout{grid-template-columns:minmax(0,1fr);gap:12px}
+ .okw-detail-hero{grid-template-columns:40px minmax(0,1fr) auto;align-items:flex-start;gap:11px;min-height:150px;height:auto;padding:15px}
  .okw-detail-icon{width:40px;height:40px;border-radius:12px}
  .okw-detail-title-row h2{font-size:19px}
- .okw-detail-edit{grid-column:2;justify-self:start}
- .okw-retrieval{grid-column:1/-1}
+ .okw-detail-edit{grid-column:3;justify-self:end}
+ .okw-retrieval{min-height:170px;height:auto}
  .okw-retrieval-input{align-items:stretch;flex-direction:column}
  .okw-retrieval-input button{align-self:flex-end}
  .official-entry-table>.course-list-toolbar{align-items:stretch;flex-direction:column}
  .official-entry-table .course-filters{width:100%;flex-wrap:wrap}
  .official-entry-table .course-filters input{flex:1 1 150px;min-width:0}
+ .official-index-control{flex-wrap:wrap}
  .official-entry-modal .official-entry-layout{overflow:auto}
  .official-text-preview-body{padding:16px}
  .official-text-preview>.modal-head,.official-text-preview>.modal-actions{padding:14px 16px}
 }
+@media(max-width:900px){.okw-detail-layout{grid-template-columns:minmax(0,1fr)}}
 @media (max-width: 600px) {
   .official-knowledge-workspace { gap: 15px; }
   .official-knowledge-workspace .okw-page-head { padding: 16px; gap: 10px; }
