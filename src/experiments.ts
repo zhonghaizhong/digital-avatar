@@ -396,7 +396,7 @@ export function migrateDemoExperiments(s:Store):Store{
   }
   if(item.status==='已验收'||item.status==='需补充'){
    r.reviewedAt=reviewedAt;r.reviewerId=teacher.id;
-   r.feedback=item.status==='已验收'?'【演示反馈】展示通过状态，不代表实际实验验收。':'【演示反馈】请补充分身配置及对比问题的实际结果后重新提交。';
+   r.feedback=item.status==='已验收'?'【流程参考】展示通过状态，不代表实际实验验收。':'【流程参考】请补充分身配置及对比问题的实际结果后重新提交。';
   }
   runs.push(r);
  }

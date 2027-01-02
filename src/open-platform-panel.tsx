@@ -68,7 +68,7 @@ function ConnectionPanel({store,user,setStore}:Omit<Props,'page'>){
  <div className="op-fields"><label>接入名称<input required maxLength={60} value={form.name} onChange={e=>update({name:e.target.value})}/></label>
  <label>接入类型<select value={form.kind} onChange={e=>update({kind:e.target.value as ConnectionKind})}>{connectionKinds.map(k=><option key={k}>{k}</option>)}</select></label></div>
  <label>HTTPS 地址<input type="url" required placeholder="https://agent.campus.test/" value={form.url} onChange={e=>update({url:e.target.value})}/></label>
- {form.kind==='OpenAI兼容'&&<label>模型名称<input maxLength={80} placeholder="demo-model" value={form.model||''} onChange={e=>update({model:e.target.value})}/></label>}
+ {form.kind==='OpenAI兼容'&&<label>模型名称<input maxLength={80} placeholder="模型名称" value={form.model||''} onChange={e=>update({model:e.target.value})}/></label>}
  <label>能力说明<input required maxLength={500} value={form.capabilities} onChange={e=>update({capabilities:e.target.value})}/></label>
  <fieldset><legend>可访问角色</legend>{(['学生端','教师端'] as const).map(r=><label className="op-check" key={r}><input type="checkbox" checked={form.roles.includes(r)} onChange={e=>update({roles:e.target.checked?[...form.roles,r]:form.roles.filter(x=>x!==r)})}/>{r}</label>)}</fieldset>
  <label>网络策略<select value={form.network} onChange={e=>update({network:e.target.value as Connection['network']})}><option>校内</option><option>允许外网</option></select></label>

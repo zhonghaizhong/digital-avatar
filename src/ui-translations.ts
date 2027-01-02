@@ -1118,7 +1118,7 @@ JPG、PNG、WebP，最大 5 MB，自动居中裁剪。|JPG, PNG or WebP, up to 5
 暂无学生记录|No student records yet
 
 70 人并发|70 concurrent users
-人数按账户去重。已验收按实验任务计次，同一任务多次提交只计一次。统计不含演示和自主练习。|People are counted once per account. Accepted tasks are counted once regardless of resubmissions. Demo and independent practice records are excluded.
+人数按账户去重。已验收按实验任务计次，同一任务多次提交只计一次。统计不含流程参考记录和自主练习。|People are counted once per account. Accepted tasks are counted once regardless of resubmissions. Workflow reference and independent practice records are excluded.
 全部学年|All academic years
 参与学生|Participating students
 学年|Academic year
@@ -2564,7 +2564,7 @@ CSV 名单预览|CSV roster preview
 设置密码|Set password
 设置登录密码|Set login password
 账号安全|Account security
-人数按账号去重；同一实验多次提交只计一次。统计不含教学演示和自主练习。|People are deduplicated by account; multiple submissions for one experiment count once. Teaching demos and independent practice are excluded.
+人数按账号去重；同一实验多次提交只计一次。统计不含流程参考记录和自主练习。|People are deduplicated by account; multiple submissions for one experiment count once. Workflow reference and independent practice records are excluded.
 复核教师初验通过的成果，通过后按规则结算奖励。|Review work approved by teachers. Approved work is rewarded according to the rules.
 开始终验|Start final review
 当前没有待终验成果|No work is awaiting final review
@@ -2951,4 +2951,18 @@ PDF、DOCX、PPTX、XLSX，单个文件不超过 25 MB。|PDF, DOCX, PPTX, or XL
 用常用指令替换当前描述？|Replace the current description with the common instruction?
 脚本内容（仅保存，不执行）|Script content (saved only, not executed)
 预置配置：|Sample configuration:
+请输入测试材料，或载入默认测试输入。|Enter test material or load the default test input.
+载入默认测试输入|Load default test input
+开关随服务版本保存。深度思考与联网检索需完成平台服务配置后生效。|Toggles are saved with the service version. Deep thinking and web search take effect after platform services are configured.
+教材章节、课程资料或任务数据|Textbook chapter, course material, or task data
+cURL 调用方式|cURL usage
+计费参考 · 输入 1000、输出 500 Token，预计扣|Billing reference · 1,000 input and 500 output tokens; estimated charge
+此密钥仅用于本地接口校验，关闭后只能查看尾号。|This key is used only for local API verification. After closing, only its last digits can be viewed.
+支付服务尚未接入，当前配置不会发起真实收款。|Payment service is not connected. This configuration will not collect real payments.
+可载入预置配置并按需修改。|Load a sample configuration and adjust it as needed.
+填入默认参数|Fill in default parameters
+载入预置技能配置|Load sample skill configuration
+载入预置配置将替换当前技能配置、参考文件和未提交的需求描述。继续？|Loading the sample configuration will replace the current skill settings, reference files, and unsaved requirements. Continue?
+配置参考：|Configuration reference:
+常用指令（每行一条）|Common instructions (one per line)
 `;
