@@ -2971,4 +2971,6 @@ cURL · 调用模板|cURL · Request template
 结束测试内容会话并提取|End the test content session and extract memories
 请使用非敏感测试内容，并从测试内容正文中选择关键词（不要使用记忆标题），再进行复验。|Use non-sensitive test content. Select keywords from the body (not the memory title) before retesting.
 输入一个与知识库内容相关的问题|Enter a question related to the knowledge base
+索引更新于|Index updated
+重新整理已保存资料的检索分段，不修改原文。|Rebuild retrieval segments for saved material without changing the source text.
 `;
