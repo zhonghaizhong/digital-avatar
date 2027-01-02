@@ -149,7 +149,7 @@ export function migrateDemoLearningNotes(s:Store):Store{
   if(course){
    const first=course.materials[0],second=course.materials[1];
    add({title:''+course.name+'课程重点',content:'明确课程的基本概念、典型应用和实践目标。学习时先理解术语，再用实际案例验证。',courseId:course.id});
-   if(first)add({title:''+(materialLocation(course,first)?.chapter||first)+'学习笔记',content:'梳理本章节主要概念、典型例子和需要继续复习的问题。此为演示整理，不是教师发布的原文摘录。',courseId:course.id,material:first});
+   if(first)add({title:''+(materialLocation(course,first)?.chapter||first)+'学习笔记',content:'梳理本章节主要概念、课程中的案例和需要继续复习的问题。请结合课程资料核对内容。',courseId:course.id,material:first});
    if(second)add({title:'跨章节知识梳理',content:'比较前两个章节的核心知识：先掌握基础概念，再结合模型应用分析输入、输出及适用边界。',courseId:course.id,sourceMaterials:[first,second],sourceVersions:Object.fromEntries([first,second].flatMap(m=>course.materialAssets?.[m]?[[m,course.materialAssets[m].id]]:[]))});
    if(first){
     const before=next.personal[id],recorded=recordCourseChat(next,actor,{courseId:course.id,q:'如何复习'+course.name+'的基础知识？',mode:'课后复习',sources:[first]});

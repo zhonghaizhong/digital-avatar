@@ -213,7 +213,7 @@ function MerchantSetupGuide({channel,onClose}:{channel:Channel;onClose:()=>void}
   <div className="merchant-guide"><h3>服务端配置</h3><p>请由部署管理员在支付服务环境中设置以下参数。密钥仅保存在服务端。</p>
    <dl>{merchantFields[channel].map(([key,label])=><div key={key}><dt>{label}</dt><dd><code>{key}</code></dd></div>)}</dl>
    <p>如需在管理端编辑商户参数，请先部署支付服务，配置 HTTPS 的 PLATFORM_ORIGIN 和 32 字节 Base64 编码的 PAYMENT_CONFIG_KEY。支付回调也需可从公网访问。</p>
-   {!remotePayments&&<p className="payment-note">当前为演示模式，配置和启用渠道不会发起真实收款。</p>}
+   {!remotePayments&&<p className="payment-note">支付服务尚未接入，当前配置不会发起真实收款。</p>}
   </div><div className="payment-actions"><button className="primary" onClick={onClose}>完成</button></div>
  </div></div>,document.body);
 }
