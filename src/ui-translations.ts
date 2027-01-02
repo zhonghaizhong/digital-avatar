@@ -2965,4 +2965,5 @@ cURL 调用方式|cURL usage
 载入预置配置将替换当前技能配置、参考文件和未提交的需求描述。继续？|Loading the sample configuration will replace the current skill settings, reference files, and unsaved requirements. Continue?
 配置参考：|Configuration reference:
 常用指令（每行一条）|Common instructions (one per line)
+cURL · 调用模板|cURL · Request template
 `;
